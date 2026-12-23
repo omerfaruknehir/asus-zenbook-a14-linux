@@ -1,0 +1,1 @@
+ACTION=="add|bind", SUBSYSTEM=="platform", KERNEL=="a14-cci.0", ENV{DEVPATH}=="/devices/platform/camcc-x1e80100/a14-cci.0", DRIVER=="i2c-qcom-cci", TEST=="power/autosuspend_delay_ms", ATTR{power/control}=="auto", ATTR{power/autosuspend_delay_ms}="0"

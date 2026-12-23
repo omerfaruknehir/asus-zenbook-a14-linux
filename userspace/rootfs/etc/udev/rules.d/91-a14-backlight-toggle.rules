@@ -1,0 +1,2 @@
+# ASUS Zenbook A14 keyboard backlight function
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Asus WMI hotkeys", ATTRS{id/bustype}=="0019", ENV{KEYBOARD_KEY_c4}="kbdillumtoggle", RUN{builtin}+="keyboard"

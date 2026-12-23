@@ -1,0 +1,14 @@
+[Unit]
+Description=ASUS A14 fan profile to OS power mode synchronization
+After=power-profiles-daemon.service
+Wants=power-profiles-daemon.service
+ConditionPathExists=/sys/devices/platform/asus-nb-wmi/fan_profile
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/a14-fan-profile-sync
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical.target

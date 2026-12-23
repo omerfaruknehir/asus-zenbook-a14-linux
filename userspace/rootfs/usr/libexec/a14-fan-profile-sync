@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+import os
+import select
+import shutil
+import subprocess
+from pathlib import Path
+
+FAN = Path("/sys/devices/platform/asus-nb-wmi/fan_profile")
+CHOICES = Path("/sys/devices/platform/asus-nb-wmi/fan_profile_choices")
+MAP = {
+    "whisper": "balanced",
+    "standard": "balanced",
+    "performance": "performance",
+    "full-speed": "performance",
+}
+
+def log(msg):
+    print("a14-fan-sync: " + msg, flush=True)
+
+def get_power():
+    p = subprocess.run(["powerprofilesctl", "get"], text=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return p.stdout.strip() if p.returncode == 0 else None
+
+def available_power_profiles():
+    p = subprocess.run(["powerprofilesctl", "list"], text=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if p.returncode:
+        return set()
+    out = set()
+    for line in p.stdout.splitlines():
+        s = line.strip().lstrip("*").strip()
+        if s.endswith(":"):
+            out.add(s[:-1])
+    return out
+
+def sync(fan):
+    target = MAP.get(fan)
+    if not target:
+        log("unknown fan profile %r; ignoring" % fan)
+        return
+    avail = available_power_profiles()
+    if target not in avail:
+        log("cannot sync %s -> %s: power profile unavailable (%s)" %
+            (fan, target, sorted(avail)))
+        return
+    current = get_power()
+    if current == target:
+        return
+    p = subprocess.run(["powerprofilesctl", "set", target], text=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if p.returncode:
+        log("failed to set OS power profile %s: %s" % (target, p.stdout.strip()))
+        return
+    log("%s -> OS power profile %s" % (fan, target))
+
+def read_fan(fd):
+    os.lseek(fd, 0, os.SEEK_SET)
+    return os.read(fd, 64).decode().strip()
+
+def main():
+    if os.geteuid() != 0:
+        raise SystemExit("must run as root")
+    if not FAN.is_file() or not CHOICES.is_file():
+        raise SystemExit("A14 fan_profile sysfs interface is unavailable")
+    if not shutil.which("powerprofilesctl"):
+        raise SystemExit("powerprofilesctl is unavailable")
+
+    fd = os.open(FAN, os.O_RDONLY | os.O_CLOEXEC)
+    try:
+        fan = read_fan(fd)
+        sync(fan)
+        poller = select.poll()
+        poller.register(fd, select.POLLPRI | select.POLLERR)
+        log("watching %s; current=%s" % (FAN, fan))
+        while True:
+            events = poller.poll()
+            if not events:
+                continue
+            new = read_fan(fd)
+            if new != fan:
+                fan = new
+                sync(fan)
+    finally:
+        os.close(fd)
+
+if __name__ == "__main__":
+    main()

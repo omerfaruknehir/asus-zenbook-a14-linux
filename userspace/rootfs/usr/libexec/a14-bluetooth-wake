@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+module=/usr/lib/a14-bluetooth-wake/bluetooth.ko
+parameters=/sys/module/qcom_geni_serial/parameters
+release=7.4.0-rc1-a14-v60-r12-sec1-native1
+
+if [ "$(uname -r)" = "$release" ] &&
+   [ -e "$parameters/a14_ur15_rx_irq" ] &&
+   [ "$(cat "$parameters/a14_ur15_rx_wake")" = Y ]; then
+    if (
+        /usr/bin/flock -x 9 || exit 1
+        [ ! -d /sys/module/bluetooth ] || exit 0
+        printf '%s  %s\n' 23b960e2018be7e9562f87d8ce462e2633a803c66ebcf7205d82319f6f6699ed "$module" |
+            /usr/bin/sha256sum -c --status || exit 1
+        /usr/sbin/insmod "$module" "$@" a14_keep_wake_links=1
+    ) 9>/run/lock/a14-bluetooth-wake.lock; then
+        exit 0
+    fi
+fi
+exec /usr/sbin/modprobe --ignore-install bluetooth "$@"

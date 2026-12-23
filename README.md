@@ -2,6 +2,10 @@
 
 Source reconciliation and patch tracking for the UX3407RA (Qualcomm X1E80100), focused on native ACPI platform support.
 
+## Userspace integration
+
+[Recovered services, helpers, udev rules and configuration](userspace/README.md), with live status, dependencies and original-file checksums. Historical configurations and incomplete dependencies are marked separately.
+
 ## Hardware support at a glance
 
 For every component, its status, actual validation evidence and remaining work, see the [hardware support matrix](docs/HARDWARE-SUPPORT.md). This covers the broader native ACPI project and the physical UX3407RA, not a claim that the current public-source reconstruction is a complete driver distribution.

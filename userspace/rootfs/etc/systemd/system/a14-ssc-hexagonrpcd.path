@@ -1,0 +1,9 @@
+[Unit]
+Description=Start A14 SSC Hexagon RPC daemon when FastRPC ADSP appears
+
+[Path]
+PathExists=/dev/fastrpc-adsp
+Unit=a14-ssc-hexagonrpcd.service
+
+[Install]
+WantedBy=multi-user.target

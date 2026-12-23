@@ -1,0 +1,22 @@
+[Unit]
+Description=Restore and remember ASUS A14 Fn Lock
+After=systemd-udev-trigger.service
+Before=display-manager.service
+ConditionKernelVersion=7.4.0-rc1-a14-acpi-74rc1-port
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/python3 /usr/local/libexec/a14-74-fnlock.py
+TimeoutStartSec=25
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/a14-74-test /sys/devices
+
+[Install]
+WantedBy=multi-user.target

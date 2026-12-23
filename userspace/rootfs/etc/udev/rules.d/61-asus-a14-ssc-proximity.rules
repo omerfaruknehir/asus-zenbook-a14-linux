@@ -1,0 +1,3 @@
+# ASUS Zenbook A14 UX3407RA: opt into libssc's experimental near/far sensor.
+# The upstream 3.9 rule already adds ssc-light and ssc-compass.
+ACTION!="remove", SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp*", ENV{IIO_SENSOR_PROXY_TYPE}+="ssc-proximity"
