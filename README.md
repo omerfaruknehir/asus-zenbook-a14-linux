@@ -53,6 +53,10 @@ The [Guard2 / retained V2 recovery inputs](source-overlays/guard2-recovered-inpu
 
 The [verified Native1 source overlay branch](https://github.com/omerfaruknehir/asus-zenbook-a14-linux/tree/recovery/native1-verified-source/source-overlays/native1), [Native24 observer patch](patches/native24/README.md), and [separate experimental deltas](patches/experimental/README.md) record later recovery work. Later Native24 source is still being reconciled against original manifests and integration records. This historical checkpoint is **not** the December 22 DPM observer kernel or the latest integrated source. Independent experimental patches must remain separated from hardware-tested releases.
 
+## Licensing
+
+[Licensing and provenance](LICENSES.md) documents the original Linux and userspace license notices; no blanket relicensing is asserted.
+
 ## Related work
 
 The earlier [A14 EC driver fork](https://github.com/omerfaruknehir/asus-zenbook-a14-ec) contains model-gated fan, keyboard and platform support. Preserve original contributor credits and the Linux kernel's per-file licenses when importing code. This repository retains original source notices; no blanket relicensing is asserted.
