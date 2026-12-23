@@ -45,6 +45,8 @@ git apply ../patches/historical-r8-v7.4-rc1.patch
 
 ## Current source status
 
+The [Native24 retained source subset](source-overlays/native24-retained-inputs/README.md) contains 165 byte-verified files from an authenticated build-input archive, including USB4/Thunderbolt, PHY, clock and SoC support. It is not a complete latest kernel tree.
+
 The [verified Native1 source overlay branch](https://github.com/omerfaruknehir/asus-zenbook-a14-linux/tree/recovery/native1-verified-source/source-overlays/native1), [Native24 observer patch](patches/native24/README.md), and [separate experimental deltas](patches/experimental/README.md) record later recovery work. Later Native24 source is still being reconciled against original manifests and integration records. This historical checkpoint is **not** the December 22 DPM observer kernel or the latest integrated source. Independent experimental patches must remain separated from hardware-tested releases.
 
 ## Related work

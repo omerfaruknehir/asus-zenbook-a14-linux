@@ -1,0 +1,852 @@
+{
+  "origin": "Native24 retained build-input archive from 2026-12-15 project release recovery",
+  "archive_sha256": "37f955f54519343c7933bf2f1f1f3e8392efb5309a37bcb668b55923ea4e4482",
+  "subset_archive_sha256": "f96822cabd712ac66f555cae05092de02eee3cadf1aaddb89e009b67ef2eb29f",
+  "source_member_count": 168,
+  "included_count": 165,
+  "status": "retained-input source subset; not an integrated kernel source tree",
+  "excluded": [
+    {
+      "path": "drivers/thunderbolt/dma_test.c",
+      "sha256": "c9e1fae43116241ea7f1986e18d3250fc9019cbc77a9e6d70b96d97063cf2a4b",
+      "reason": "separate diagnostic source review"
+    },
+    {
+      "path": "drivers/thunderbolt/test.c",
+      "sha256": "7ca9f5c0062d80cd0db81b4bb7adeb5b15a925bfdf9e3a712274c0cb769afc15",
+      "reason": "separate diagnostic source review"
+    },
+    {
+      "path": "drivers/thunderbolt/debugfs.c",
+      "sha256": "6c8336070a2bd2feb1ff056e85c94972b374a5ceafae4e638f8c7ec63f1e7c78",
+      "reason": "separate diagnostic source review"
+    }
+  ],
+  "files": [
+    {
+      "path": "drivers/thunderbolt/tunnel.c",
+      "sha256": "bacd38eb2f963d12c761cdcc1df1150a6d089d686766a98caf115ee8e2eca3fb",
+      "git_blob": "10004c59d1cb3495cedc9a6bc308d319d498f3aa"
+    },
+    {
+      "path": "drivers/thunderbolt/tunnel.h",
+      "sha256": "3819b77c0a477815c2075c2658027f880bdc6139e85ea1c35cde5d1672a41f69",
+      "git_blob": "7d1d255ab5a7dee76386371e26bbe7be76fff9e5"
+    },
+    {
+      "path": "drivers/thunderbolt/lc.c",
+      "sha256": "e73be4c2e792cd6700c99a420b62ac8ba5a00d8c89ae1f7607025de54889a8c2",
+      "git_blob": "4449c28cc5f1928f83e5e7f0e4eca5e31a0e6167"
+    },
+    {
+      "path": "drivers/thunderbolt/tb_msgs.h",
+      "sha256": "553b546d7945f268c08659863813e897bf12e7ebd89b6da9fb9805fcc067b602",
+      "git_blob": "144f7332d5d23c6f63920d905953e9de7629771d"
+    },
+    {
+      "path": "drivers/thunderbolt/qcom.h",
+      "sha256": "7e1c8e4797f167da551044ce32baa3b2b4d3ec74e924fec9be46a483545c02c9",
+      "git_blob": "7d769faf007a211dccb8763bef4a464c1717a218"
+    },
+    {
+      "path": "drivers/thunderbolt/stream.c",
+      "sha256": "c144994405da90399f81cc56c58e062b367c29a522399fd55d8d831d843b0d9e",
+      "git_blob": "4f9a57b77bfa2808b3a86705b5569867f8609bcb"
+    },
+    {
+      "path": "drivers/thunderbolt/ctl.c",
+      "sha256": "6da3614b6621295e125b423ca9fd3332ed8598749bf9b4619f8715494ab73235",
+      "git_blob": "96717a0a94b131358ab5933098509bb829460219"
+    },
+    {
+      "path": "drivers/thunderbolt/eeprom.c",
+      "sha256": "4680534ecc6417fc1e64d7d6d433a09f26bead261a7f8655976c5702d0468a1b",
+      "git_blob": "74be3295a0a241f17c833d143d0674e18ffb9bb0"
+    },
+    {
+      "path": "drivers/thunderbolt/tb.h",
+      "sha256": "9e278d2e6a9fde92f83be95b39a2e5b6195b8338dc63299b06219c78ef7163ea",
+      "git_blob": "a3d2fde65549173bd8ef394ee44adbefc1b2cafa"
+    },
+    {
+      "path": "drivers/thunderbolt/nhi.c",
+      "sha256": "493273c9019f140cf53dbf710ea52c2203ee6d531ea8c78777902c358b1aa564",
+      "git_blob": "ec7d2a41adc89ff006e90ad135b5df1fe4cc538d"
+    },
+    {
+      "path": "drivers/thunderbolt/tb_regs.h",
+      "sha256": "60527f5b3b55af1d91a4530f92ab16c395b20332c519d456a33863216e61ac70",
+      "git_blob": "6149fcabad8b959502fb59fb94eec2d408f24474"
+    },
+    {
+      "path": "drivers/thunderbolt/property.c",
+      "sha256": "5033b080f583327da6b3b5a55a69821cf7f6059d83c4a80ab93d7a81c835c76e",
+      "git_blob": "df18a6d69d8b469206d73e6ab2ae38587063c945"
+    },
+    {
+      "path": "drivers/thunderbolt/clx.c",
+      "sha256": "951d639799ff858669b6592b6f864548290bc67453064882d018d5f168d80b50",
+      "git_blob": "1637e79d988a66e9026cb0a223a19b2595969047"
+    },
+    {
+      "path": "drivers/thunderbolt/switch.c",
+      "sha256": "5734df491bf86d13cd00bc905edb9d31a6bfb353493ae79fde4338b55d677d9d",
+      "git_blob": "cb2460004d2992a7a019303a0e63af50397f72e8"
+    },
+    {
+      "path": "drivers/thunderbolt/dma_port.c",
+      "sha256": "f41aeccbc7d169c275ce7baeeb81a729b52b6cd4f5ad5ae69501609ab180b781",
+      "git_blob": "c7c2942fa7beda237c00a9cef13957bd99a8c321"
+    },
+    {
+      "path": "drivers/thunderbolt/usb4_port.c",
+      "sha256": "c3982c0f7d8a697052d47028381259fbeb1594091b08d397c5c1220618eab49c",
+      "git_blob": "890de530debc1fd7112e9f0c10093831b4c05bfc"
+    },
+    {
+      "path": "drivers/thunderbolt/nvm.c",
+      "sha256": "dc213632f1112fa8f7e609693e345912a3cc4a6a40c5a11d1f66ef56729ce82f",
+      "git_blob": "3dfa70ea6570feeab6194eddd9885f27c5832c22"
+    },
+    {
+      "path": "drivers/thunderbolt/retimer.c",
+      "sha256": "f6a47db9d03c21dc85621284f05a07edb83e2952596f41daa97de46eb7e9617a",
+      "git_blob": "b1e8d9d6454dbba751418513536ead88f6e70cfb"
+    },
+    {
+      "path": "drivers/thunderbolt/usb4.c",
+      "sha256": "2214f2ecaacf3d67d131100b83418af7d5eb8558fc07e25386634581c9cd2112",
+      "git_blob": "c9b3931c45ede247df0f083f942e158f8afed899"
+    },
+    {
+      "path": "drivers/thunderbolt/acpi.c",
+      "sha256": "938c1024cc0bad955f7bd538ceda9a28fbbf46363cf856e0218b0ce3e2e80eb3",
+      "git_blob": "be91bc6049008dc3bf5e165aeee000d472e9513b"
+    },
+    {
+      "path": "drivers/thunderbolt/domain.c",
+      "sha256": "96eaaafcb9c82969832e078b011e9ed9ec93947da3bf56251aa4f2a1f24fb52f",
+      "git_blob": "0e77379d3a2769a861fa483b45c11c61ed3a5b71"
+    },
+    {
+      "path": "drivers/thunderbolt/Kconfig",
+      "sha256": "25ad268e19059f09d2a96521748ee92740aa93eaa811ac4655166dd9517b7d59",
+      "git_blob": "59346171a361b25d0a8f254d0a99bb2625c22245"
+    },
+    {
+      "path": "drivers/thunderbolt/nhi.h",
+      "sha256": "ee40664e559873ca003818bf59e860798f5e9c8633cd3126fa3e79b808669ecf",
+      "git_blob": "c9e5d39b1e3958bbdc4c6437ae475ab4c8e8674d"
+    },
+    {
+      "path": "drivers/thunderbolt/Makefile",
+      "sha256": "8b1b4070f5a320a47870c6976c80dfc9a38fa90e1eb553a0d3000ac8e22f471a",
+      "git_blob": "16d7825ec2e407715c4f1a391a4dd3f429081256"
+    },
+    {
+      "path": "drivers/thunderbolt/quirks.c",
+      "sha256": "5dedc9eef2cfdf66afb022dfdabb049bc2de95bd5bc1bcd5f27de7db36839127",
+      "git_blob": "2722918e0e095076b0b838d29f51795812b835f4"
+    },
+    {
+      "path": "drivers/thunderbolt/pci.c",
+      "sha256": "7c1844fb5dd79cbde0e3226a96151b70e98794a68ad00aa0aadb98446b198fea",
+      "git_blob": "7e68831df44914304d55f584b122fa468cab3663"
+    },
+    {
+      "path": "drivers/thunderbolt/qcom.c",
+      "sha256": "49b9b678031c1e5cd4d21e7dc441f50df22d8cd6d34d0129f1cb9547c17cd578",
+      "git_blob": "4b1e01223e72dedc855fcc82effd204055bcecf8"
+    },
+    {
+      "path": "drivers/thunderbolt/tb.c",
+      "sha256": "f59315d4260bef31f8117f0a93b337e335d0e500223e43cf2e101d4276a26674",
+      "git_blob": "abb5a4f4aa2e6977210fe27415830b3ad21a5e32"
+    },
+    {
+      "path": "drivers/thunderbolt/icm.c",
+      "sha256": "b1ea48b623a299ef418254cc9740d49faa7ab2083e959c80bef52a166ba36ebb",
+      "git_blob": "b01638b9f51df2c3026f5a677b857f6ebdbab5f5"
+    },
+    {
+      "path": "drivers/thunderbolt/configfs.c",
+      "sha256": "9fed531a2746927b980a780bd08e5862d61af96363fef0bd7594506404a315b0",
+      "git_blob": "dc6bc363dfe8052d7f94c6e3dca3efe9fe9771be"
+    },
+    {
+      "path": "drivers/thunderbolt/qcom-native-phy.h",
+      "sha256": "b75ec663e3fdbb8e913cafda2b3a5100781e6106aa57e2d392740a1ed510b526",
+      "git_blob": "06dda0d8e790e35fec6e04cdbd9fa14b6c6c504b"
+    },
+    {
+      "path": "drivers/thunderbolt/xdomain.c",
+      "sha256": "1cfa2ecff9207b2fabe59c7da23e020eb3a2c44a1568ad37f11b4e19986e0313",
+      "git_blob": "8ebe6cc18f601e77aff4bdc87d2a84f853f5188b"
+    },
+    {
+      "path": "drivers/thunderbolt/qcom-native-rx.h",
+      "sha256": "381921f427d16f35867934731d35ca66ae6f9afa3c34fcf6db45dca7de048d15",
+      "git_blob": "e0cc0cec1694ab5c8e4be5f4e049af828dd0da51"
+    },
+    {
+      "path": "drivers/thunderbolt/path.c",
+      "sha256": "22f4121d208487ba5a6ec2b67b3cf358eff25ae9d3569c3e0b8dfd09d5acf799",
+      "git_blob": "05249eed3f644cad17ffe05baedd34d438db999f"
+    },
+    {
+      "path": "drivers/thunderbolt/ctl.h",
+      "sha256": "eb6155d43113ff27744a7f4f91e984fbfe5227bd073f466e122cc4315b8e33dd",
+      "git_blob": "db1646eb4fd0b9df955b0a5da2e5f8375b6a8975"
+    },
+    {
+      "path": "drivers/thunderbolt/tmu.c",
+      "sha256": "8da50d436f2fddd7ab9cddb8eb288133b0703262cca26a0bb36b0fd4d35c7874",
+      "git_blob": "cf779874c67564d28dcdb6d26ca790be1f383626"
+    },
+    {
+      "path": "drivers/thunderbolt/sb_regs.h",
+      "sha256": "fecfe9b82d8eca70463391173a72467a24f0d3d9cc0bca84fa8495d2300e30b4",
+      "git_blob": "b801f3a694be9c89b5f5b9ebe8ed9b3b6a7c0396"
+    },
+    {
+      "path": "drivers/thunderbolt/cap.c",
+      "sha256": "306783d0e2744a2d3821e83127872d8ce93e19dccb74802bbaf3654fdbdb6262",
+      "git_blob": "4ab22d5291acf9cf25242fc3250740d66f836538"
+    },
+    {
+      "path": "drivers/thunderbolt/platform.c",
+      "sha256": "b7a6d6541c62078abce14e5a2dbf32f6a978fff88a89145960b666d199b92142",
+      "git_blob": "ce3bb65543c1137082f85906991a1aa09e26b70e"
+    },
+    {
+      "path": "drivers/thunderbolt/trace.h",
+      "sha256": "6fbfc8cd5d580e8807da0f4f05b6b2276f7f514d6b7729ce0ef25640f201452d",
+      "git_blob": "6d0776514d12e19342441b6b3bb17c99c1200170"
+    },
+    {
+      "path": "drivers/thunderbolt/nhi_regs.h",
+      "sha256": "e98150dae51b46c1d83d92c0de0fe2b925e61e220a1a14d8cd200a153fc81e45",
+      "git_blob": "d6a197fabc74a229cd9eb9c4eb405a583105882c"
+    },
+    {
+      "path": "drivers/thunderbolt/dma_port.h",
+      "sha256": "7b371315f1557b6c1e2019007f10d7f5ffefe4cc8f3d79230d9dc131fc72a3f4",
+      "git_blob": "7deadd97ce311a6fa92c6a87e3521c6a4095a0b3"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-dp-phy-v6.h",
+      "sha256": "6db2c0f7e6c8f3790b104fd17b81eb4dd696f59beb229553c4f38a9e7a05a6c9",
+      "git_blob": "fa967a1af058f7d5c568adf5173f04c6c12127aa"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v8.h",
+      "sha256": "2a4bb246f2be7320bf6e411d84818bb93f3555feb473d09c85a9338a96f6dae3",
+      "git_blob": "169fd5de74747c8c9a833a629d8000875168a6ff"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-aon-v8.h",
+      "sha256": "aa7e91e89491ba78ef55674debe3e73e7cec936a1342dffe784aa7d32a3e015c",
+      "git_blob": "f6a275c0938ffb1160ca8b8a34f26b6826f3a373"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v6_40.h",
+      "sha256": "673c3150a9713fda7fb66ddc014b85cf8c6fc73ae443a4a49f2f992944756823",
+      "git_blob": "479f6d39d878a63e5529ed687f9367ddb8aa4f30"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-com-v4.h",
+      "sha256": "f529a988745568ed5384121a317ce497bdfca4df46d02d41f8c443ff83cb98a9",
+      "git_blob": "b0e3298d990df1ee0e5f8c0a1c3233f9305be99f"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-usb-v5.h",
+      "sha256": "8f13b885e8775661833ada6a87a731c331de2703c65c9d64f40f999890cb63c1",
+      "git_blob": "73de626223ed89e3d6fd58764bfa6d55e9f76720"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-aon-v10.h",
+      "sha256": "328d31aa6dea3c79069cbca39c6668513b1b3cc54486202ffa9af3b24ffc40df",
+      "git_blob": "b858381bc238416cf2f6f424fc457c44c6fcdd8e"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v10.h",
+      "sha256": "3624a03fca15d0417ffdd4ecdc77cc447aec9e4245f5d90801f7a5c649dcc174",
+      "git_blob": "2cdcc211bd934fbe5c86b9388f423a4775075ea1"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v5.h",
+      "sha256": "861375c042b3773a504991ef65acb395ead6d24aab53575a44df4257014fe512",
+      "git_blob": "fe8f3e330d09ffaeaf9bfcc553abde8116524a44"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v4.h",
+      "sha256": "75c2912b6632f5d2955b48d112132cc229e55f58f9a00e440462bee0be6ab78c",
+      "git_blob": "a2c1eba2b6939e5ce51bf7d12a789f603b3b7db1"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v5.h",
+      "sha256": "4ba2a411a616183f1d836934893b10d29b3877a6c1f197936850c8fe7cf8297b",
+      "git_blob": "fa15a03055de99ad0275cee8851953f538c6f567"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-ufs-v6.h",
+      "sha256": "6ac26640c19dc19dfaccf93aeb639d35395afb52658fd0bdd00a78a3efbf0f6a",
+      "git_blob": "f19f9892ed7b9595ddb1593bbcb2c7b77618d8ef"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-misc-v4.h",
+      "sha256": "063445421a4f6ed23d463391a3862704c3ba60a2908c98e891a61d47881a713f",
+      "git_blob": "e256a089f2289b9bd87f7c3bbafe9622fd4b7184"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-com-v6.h",
+      "sha256": "b7b3e2cdfb767f365b0f3376be48ca2327218aade6b7067f7c4ef7f78541943a",
+      "git_blob": "258f3d30742e8bc93a56aee3431d6e227a6bb791"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-com-v3.h",
+      "sha256": "1375cba01d3124f36514877a40e247028d28312d650f7dc4d490866fd740cf46",
+      "git_blob": "c0bd54e0e7b60c2799b2efa554e2c49dd5c9b239"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-usb-v4.h",
+      "sha256": "8cb7f39375d74e43ccfde6e6712d81a79e3b71af6145bd2c6ed3dc323e2c41b2",
+      "git_blob": "d7fd4ac0fc55992f99b4e0b527ccf9127cc635fe"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-usb-v6.h",
+      "sha256": "144b06318221a1bf471d0a717ccfa9dfb9ce50350bce33bfe1d4d500e93229c8",
+      "git_blob": "30fdb437146c49bc6d0acaf55a8f65f1d44549b9"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcie-qhp.h",
+      "sha256": "8c13a46405233dbe89e65fdedf06013e7b9533fd7f490931ac11dca7e698ba94",
+      "git_blob": "e4a4d2cd85ebde614fbb4c04afeea22eb7131aaa"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v6_30.h",
+      "sha256": "07a57baa7616caf7dc5a90b01963938c20694faa9615ede05fd3c328d14acc0c",
+      "git_blob": "369120d88bc271ec6bee430982d62c01ae53ee04"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-dp-phy-v3.h",
+      "sha256": "6611b9d93692870e94f55d68bee7fab036aa169bd7fa05ae6ae711e22a5b90e4",
+      "git_blob": "00a9702abccd952b114da8b35265cae9385356e3"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-ufs-v4.h",
+      "sha256": "25fd2cb6ce37b93f9c5bffab89824371dfccc925c07e971ffe402996c43eb97d",
+      "git_blob": "a1c7d3d171504fc903e6f64a85ae08078dc2722c"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-combo.c",
+      "sha256": "dc4e452f100e76b90c1cf6deacea51e34cca0a4082b8ee78563bd31d769dd9ee",
+      "git_blob": "1ed85630e8f81c33fb93f1a7363183d6c699a7d4"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v10_60.h",
+      "sha256": "2820d47fc5f9ec58749844065dd9650aeb0f59681091ba96c3d6af446eb8f59b",
+      "git_blob": "2df5a45010a42f1eddb56a4832374175601bd702"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v8_50.h",
+      "sha256": "95d012ff2999bfe9009679c7f630325edfb34e04805c4ea0e4943a81cd9bdc21",
+      "git_blob": "f094517ae3c1849711d5912b1a3fc30ec3a4c00a"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-ufs-v7.h",
+      "sha256": "d171cd10219c3f14ea55e66caec7a5f4f6668ff42279cee329ffa2e1444f1634",
+      "git_blob": "e0e73ac88e8a0322be052b2e59699249418ecb78"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-dp-com-v8.h",
+      "sha256": "304c2f7e338a73cfbd29cbd11107d6a17626b8bad6eee0ee5f7f90e0dd7d794a",
+      "git_blob": "93edabb830af7a0c249033f08f44092b472b92e3"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-ln-shrd-v6.h",
+      "sha256": "c38469869b558cf9712a71ee349b85c2c1fb01c7650131b849d8320079718b29",
+      "git_blob": "86d7d796d5d7b3693321e3fc12a31bfe30008dca"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v6_n4.h",
+      "sha256": "970ad0c45717b07ce586ca9aa33cac1e1c96fb65bc75c9e7dd2d115b7447a6f1",
+      "git_blob": "e72ae2cb460acbbfb03cd5e10bf7f1d5200e6a9b"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-ufs-v5.h",
+      "sha256": "dfedfb431da26739e4ab0a200d97034a3b6c02075872ebc095d4b3956f8b0bb5",
+      "git_blob": "07959964fcf6bebb5ea0d607b80bda8272825597"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-dp-phy-v8.h",
+      "sha256": "8fbb21745f2d4ef0d8cb40450641e473cead295148e1342f87044a726dc419f1",
+      "git_blob": "b6a8ab59c2ff4a3b72a6e7b9d724b3905c4918c6"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-ufs-v7.h",
+      "sha256": "90d71d0ff84777eb578421dd8601ce9ba34152665a12d9dc8af40aa392bd33d4",
+      "git_blob": "3f0522492f857ebfededd39748ec849678069bf4"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v6_30.h",
+      "sha256": "005902e0937e0dc352a35af2882751cc61713d5dc6e94fb77c0771cfbfc80639",
+      "git_blob": "5a58ff197e6e0db988be5a6e1608dcfe5a1a6209"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v2.h",
+      "sha256": "8fa7365541df708489df7f439c03c04ce546a0c5fa70d215f860fba6c5d8191f",
+      "git_blob": "9ae0cf95e317eb5db9737b2186913614f22ce855"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-com-aon-v10.h",
+      "sha256": "0366e6db8dfc661d2ac0c5d10faee4182103936c0c910126f6cb18f521de4200",
+      "git_blob": "6542b586be89f86d846fe65b0aeb73cebfddf801"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-dp-phy.h",
+      "sha256": "727ff7bc45b642ea5db00f54c6590a0957454ec3c3a55ce428b578fea0731b7c",
+      "git_blob": "0ebd405bcaf0cac8215550bfc9b226f30cc43a59"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-misc-v5.h",
+      "sha256": "4a3d93ada0b78b8a7fb7adb482bb28f638667c8842a3741946a8a2d7342a684f",
+      "git_blob": "77d04c6a1644c21e66883e1041714f3552d95051"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-aon-v6.h",
+      "sha256": "f47b460a2690ee0c315fb2ecbac2fe1bd00b8565634397fc5eba511c10bb3874",
+      "git_blob": "f19f461297b675550c0684170d62012e298f4a63"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-dp-com-v3.h",
+      "sha256": "e6c545a6cfb121fea9ff120c7e56d704cc5f9ae536e6d34788fea2071f767864",
+      "git_blob": "396179ef38b0d4f0b7538c0d74b790d61139f9e2"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v8.h",
+      "sha256": "b970d041e7e20c42e431c1b64d5b5e875e4723e8cb1c256ad9a534185d4726a9",
+      "git_blob": "4cb8b1708607ab35760fb15f3e524872334d9b40"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-pcie-v8.h",
+      "sha256": "f6915b6652337b9d5371b8fbcd2d10ec1e284dcbc7d5998dafd2e6df67083c3d",
+      "git_blob": "181846e08c0f053c5cc7dbaa39a1d407ffdcbcdc"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v5_5nm.h",
+      "sha256": "e16a4d7de23143a3e5feb22e45a73a18b6baa951ececd5a45657763c19b39ddf",
+      "git_blob": "a4a4e251348d8f5f76fb4686a242506c02a3cc94"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-usb-v7.h",
+      "sha256": "582de6744d9d7157f9caedc26f3e50b3c4c573ba05cf7898b3014cca8f3138e0",
+      "git_blob": "24368d45ae7641b1282af1ec93d5c285ec1198bc"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v4_20.h",
+      "sha256": "13d5a3f8a93744e1e7989f80fdfdde398052c0830123e1d185fa07fc7e35c4d1",
+      "git_blob": "08c3dd11548875c930cd5f01922b8a86d0801289"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-usb43-qserdes-com-v8.h",
+      "sha256": "e83d6a6c2a1e0645d3c27be5530ace09ea3869462131f7a415a0bfb808b8cbae",
+      "git_blob": "e9c743fce9d1b7e1d40a52b9f40984e57ba4af06"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v6_20.h",
+      "sha256": "eb1e2dcaf009da0a5dfa16add81e6b000d98800c761563d6a232dafe78434940",
+      "git_blob": "dfcecf31a6060981b912646fcdf5db83906f5835"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-com-v10.h",
+      "sha256": "5cbd806fd28d7de1d5acd99009343f5efbdb152361d372ff995f4238fd7ea677",
+      "git_blob": "bbd1f67ea69abdcaf74a20c746881a98c0bb0c5c"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-com-v7.h",
+      "sha256": "d1540bbc719d263b0efdd2b5823dd7640ecc60f890a3314ed74df41ee3dd169a",
+      "git_blob": "7430f49214779855df1cf40acac96440957f9e6d"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v2.h",
+      "sha256": "561384773ffa82ced4026395bf1d1db4c234f895805f94252329fc90219a978b",
+      "git_blob": "1ecf4b5beba6fcd860137bbbb7dcf5995d6defb8"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v5_20.h",
+      "sha256": "1bf9bae245769d30ee696119548d149ba4fd2f320a84beadc99ab88dbddac4b6",
+      "git_blob": "bbee68df4e143b187ae02b5148be63ef7e37ef59"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v3.h",
+      "sha256": "62da2ec2e394ec3ef70d33280f44814dc3d55e900ab2620c4c4e35f276320688",
+      "git_blob": "161e6df30ea88076419378fe8e56d8789bdb85e5"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-com-v10_60.h",
+      "sha256": "a78ee9fb85847365c212cc34dcdfdc6665b1a1e750237bbc3ce16c5387e0e907",
+      "git_blob": "39351bef8b63ce6de86c4f848bdab631c4b8817e"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-ufs-v6.h",
+      "sha256": "dac5c7b1d59428c08ac44d9e33f3320cd03450e4b764ecc44d3c3dd401e404a0",
+      "git_blob": "d17a523579653f04442aa2aa2d1e0987f9da4eff"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v6.h",
+      "sha256": "94c874146205004a18bf01ccc99796b412b73f67e33b438a68630ed4e2915e0b",
+      "git_blob": "17a0f9d18acf020236c776734d976d7219f8d7ac"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v8.h",
+      "sha256": "37b0806e1e9357baf264c1917410b65dd2723742476e83f5a703fc946221bb90",
+      "git_blob": "1e06aa9d73d588aacc86fc1b87fb17396de700b8"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v6-n4.h",
+      "sha256": "5551e09086e57b6b04defcf25f812e8da39904a3bfbab2d184ce06ac6b3fd993",
+      "git_blob": "b3024714dab4ec41d8841a100e4685c219f4d282"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v4.h",
+      "sha256": "12bd13bcc5d2514f631d4990603277091853f0ef552f6d9488be105da324c55d",
+      "git_blob": "6ee3bec9ac4a2719c89c99e40d47bd287b8f2da6"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-dp-phy-v5.h",
+      "sha256": "76276abf8c8ab3c06d7d7238256aa79d3e860551e41d8973c828f57a551a6e10",
+      "git_blob": "181057421c113f90c929fa64a12ff85d35c550c9"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v7.h",
+      "sha256": "7a1d156f5d057d10eaa76b2de414ea68444c5d59793cd783d07978289d4fef03",
+      "git_blob": "6ab943ff57ff666e4f23f4ad0b4eff211c6dbfd0"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v5_20.h",
+      "sha256": "be74e5cd9a3e13c49358ead029b9c8f98115a99e291a80fbd6222f850fc3ef9b",
+      "git_blob": "cf91154eed139c1764a1c57991f0e58b07faf66d"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-dp-phy-v2.h",
+      "sha256": "d8763c25cbfa6b4586c877c400d0918915249a1efc801b44b26b91354f456b0f",
+      "git_blob": "8b9572d3cdebb70a0f3811f129a40aa78e184638"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v10.h",
+      "sha256": "2bd0f169c474ad3e17e150b60f2e88fa47bd3fbbc38956f7cf1e5aa98b1c93f6",
+      "git_blob": "e881fb14650c24bbe8a60dbe88be0aa81f486361"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-dp-phy-v10.h",
+      "sha256": "454ff68f08adebb8f17d85b1af3a28b95cc4b78cc833abf70ef5d0d0fa68a673",
+      "git_blob": "6f3ea7d1355691b9788a9d0817a8aa2a9759f055"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-usb43-pcs-v8.h",
+      "sha256": "0e08521248d5fa4b2a6615b135ef47bf2ebdd2b818a04720eb3baf9e32eed168",
+      "git_blob": "4f387c8ed9e55f85ae5c124dfcd20de38454d718"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-usb-v8.h",
+      "sha256": "c69f4530beeaee9e215014832be883a5b12bd0e15a2c47286a523c59d95e014e",
+      "git_blob": "89ace8024bc0bde55b5a590f67d906b893c197a1"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-pll.h",
+      "sha256": "61ba329a79a6ab09a7f71e968efa3f5e8ee76e397fc82c019190673a081c97cd",
+      "git_blob": "231e59364e3196aeda0fa2112fafb70a080bcc78"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-usb-v10.h",
+      "sha256": "adf27998f976068ec5684d8607f0342356175a7916970c05987348ae72e356f3",
+      "git_blob": "0cc25e6acf589454e1aa2ae482632359eb724d2c"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v6_20.h",
+      "sha256": "987fe2731f663fe925a82e923d69b419fcbbf72d60255d73d922b5bdfe75ab15",
+      "git_blob": "4d9615cc0383cee27f312cbb39771d7ae79f71bb"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v6.h",
+      "sha256": "223333ae32d6f9238c3cd98369a593318447a225f4b30d71336a055887a7b9ff",
+      "git_blob": "aa5afb921f12c07e0648f69433a2e6e2fb756c07"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v6_40.h",
+      "sha256": "b6c68ead38d5b84c2f3f4f8b8839e4188d768ebe2764ccca224cefb6c42294a3",
+      "git_blob": "c7ac7b3bd97edd6237ee03c43f602798049dc54f"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v10_60.h",
+      "sha256": "c5fc3bf71be4f982f5131b2b9ca5d595a7b48575ab487dccaf724b1106ba0a95",
+      "git_blob": "e4558b69489d5a7d9243e2c878412abef645d7ee"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrxz-pcie-v6_40.h",
+      "sha256": "bf9c6975a95227533e560a82a02f6c8386319654db5c8155389c8bdb4ec892d2",
+      "git_blob": "1de976a4d787b3b8d4c6d967dae1665dee31c632"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v5_20.h",
+      "sha256": "9d6f299830593a829e2690576df6422962b7e7cf060ea09f384421bb6b2b20fe",
+      "git_blob": "951de964dc1242a15efee135266ddeb10ce598df"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-misc-v8.h",
+      "sha256": "c198873437c49168b356e77828b4562c8f9e395fa72a43597e22e86798089835",
+      "git_blob": "a93ef2faa894a484601c587db72e2dfc331b496f"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-misc-v3.h",
+      "sha256": "43cdccceca31fcda6dd32ccb77f32547941f5acd5a7870f33988f6c39930d26e",
+      "git_blob": "a45bd301bc9ea68114d4943ce51ce50bec6c560f"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v4.h",
+      "sha256": "85da4c22373896ea716f2dcaaecaa55d46580f1f345ee666556d20146cd1db89",
+      "git_blob": "4cc02288d418aac6a6464887886a5e913dc9fdb1"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp.h",
+      "sha256": "9712cabb103c865e500bcba1cd180fab8670c981e71802faa5a6688ec6ba2d0b",
+      "git_blob": "10eb97aa87068bc5127e408a6a81bb19a5bf12a4"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-com-v2.h",
+      "sha256": "bf520cdb645b4e88bdb820b5caaa0c291007d7b8482a39841be138ad8e239fd9",
+      "git_blob": "cb599c113189c495fe19c50c36be58f0835020e8"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-lalb-v8.h",
+      "sha256": "7f38f6652dc0c7752d4991db1e51481de25a61e4fe8f3e08c435c8b17ea32854",
+      "git_blob": "60ba730620f82526fc2fb72ded24016f5e53c2ae"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-common.h",
+      "sha256": "8bfc2a5d9395721206c9cc92a6c72330cf01d8d939cd6abc488b0c79b3ac1cd3",
+      "git_blob": "3c0e47f4af751c019dca9990b2a2589a82e0f083"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v7.h",
+      "sha256": "4a843b15c3e3d243d0ef5594b6a68b300e4bf01bb9c290ea4693a9d80904e2c3",
+      "git_blob": "4b7fcaa6a37458647d03e451ec22dae6337326d1"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-ufs-v3.h",
+      "sha256": "af2676e8a79ba1c469153c0fe9a2bbf3a66d19748fcb623ba9784a03c87a7348",
+      "git_blob": "adea13c3a9e69ddeedf8936dcf7de2f514f57a1f"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v6.h",
+      "sha256": "b3058d41c64f7fadefa921df9efc967bb11c0d33a290bf865236687993235d12",
+      "git_blob": "f47fdc9cecda8c4fe46c83e6449d68c033cd7fe2"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v10_60.h",
+      "sha256": "b503a88f7a1754ad6771d8b342082b4413fa1f299b88c02b64e2ab1d9770361a",
+      "git_blob": "3150a494685e1512c5da02683964371e9aa076a7"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v4_20.h",
+      "sha256": "e699e329d6d12d0c9e92993e3dfc55722ab4a93ea3e1ccf2a7cf2a26d12cb822",
+      "git_blob": "114570f3017f08d9d75aa1600b47449aff217689"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v6_20.h",
+      "sha256": "3357a168a0ef866380249da93aebf9fea9aadbb72fe59d7981a83e172229e8e2",
+      "git_blob": "7bac5d5c6c34485bdb357bf3a3caa7658ba07aa0"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-com-v8.h",
+      "sha256": "572a7a9c2217f44f03b2bc8a4d158c53fd968393ff4034727a3e5ba6a378b99a",
+      "git_blob": "a3432fa6e38e159cae9d2c4496658aa40e09529a"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v3.h",
+      "sha256": "655f52d837b0a91bc4f7c632682ca16f29fbb939acae9ca9489662008a87a8de",
+      "git_blob": "10dbbb006201a14014533eb9a93e4e4345ef9945"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-pcie-v4_20.h",
+      "sha256": "b991e98f888a9bed189dd0b635e7e9e5752b48265ef0612af3ddfd6b913e1890",
+      "git_blob": "ab892d1067c219e8db0ba0591921b38a9cebebe7"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-ufs-v8.h",
+      "sha256": "6f0d064f4ae21614e52ff322c8898a420630a157fd26d4102a1e2799d1074d2a",
+      "git_blob": "1adc6dbc68a0810b81826d21112e560c05350660"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-com-v5.h",
+      "sha256": "80845088565bf4009134d6dbc6d098bff0f28d0082c86e6fc9be0fbddd5f2744",
+      "git_blob": "c8afdf7bc1eeab81b37d55c2643e6fc727d13bfb"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-sgmii.h",
+      "sha256": "1eb783e035dfef6b5192aac7ec7626971c553759159c0b4f61666ecf19712d23",
+      "git_blob": "4d8c962f5e0f52974f3edd5d1acdd8da535de200"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-dp-phy-v4.h",
+      "sha256": "c0dedaffbbeca1c3e883dc9834e547f28d595bcb1b54cf999c9eb418edc7c84d",
+      "git_blob": "ed6795e1257cb984ec6b2916ebd4a554b065750f"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-v5.h",
+      "sha256": "24d627624e8a402a79464a20187e78d0407ad1a721d501cdb564f10f38324c37",
+      "git_blob": "36cc80bb9059f6b9262721beb007d3b4edb8219c"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-txrx-v10.h",
+      "sha256": "69f579f242fca66db2bd058c53b202326685523044f1d6119d3abdd2774488d9",
+      "git_blob": "edbc26b6d74fab2192cb26d93424a6adb9503c12"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-ln-shrd-v5.h",
+      "sha256": "46e37ebf417dff3d3faf51db7fb68759f6c9da14fec13f0862848f08cf7553aa",
+      "git_blob": "68c38fdfc1d826f1ca986469932ef6c0835248db"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-pcs-ufs-v2.h",
+      "sha256": "57477ba548853113f870f0e4545dd9dae242411d9222f26ca64eb4fb044935ee",
+      "git_blob": "a0803a8783d2636c6f8ad4d28c2622fe7f67f187"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-mipi-csi2.h",
+      "sha256": "75b9855d7eec8935ff34c4a4214083ae2e1c1b0c46c4d0fb50f12b50dbd7b8a2",
+      "git_blob": "7e55ae00737047f2d0384728a9c98780851eec05"
+    },
+    {
+      "path": "drivers/phy/qualcomm/phy-qcom-qmp-qserdes-com-pcie-v6_40.h",
+      "sha256": "6040f45c2177dc8fd0835e56174e984abaa6e7f793b2de552f61fddcfa06c533",
+      "git_blob": "0eeab0693e9b142d229242d0a4b3db1e84520ea0"
+    },
+    {
+      "path": "drivers/soc/qcom/x1e-acpi-usb-graph.h",
+      "sha256": "40437bde2f41b8ca4db0742bc781c2d849329c920c8b719ac16202c9e532b631",
+      "git_blob": "e1aa45e2eb22f2d82f6c06c9dccb435f60e073a3"
+    },
+    {
+      "path": "drivers/soc/qcom/smem.h",
+      "sha256": "f4e14f3d0fc42b8bf6d20734080419910ff60056b1b3f4f1c7b524bf2f87fc77",
+      "git_blob": "40523eb87231ebefd8e56efc8b1a11d347b45513"
+    },
+    {
+      "path": "drivers/soc/qcom/x1e-acpi-usb.c",
+      "sha256": "bdc1d5615218dc8094d816f230414e9290c82169998575e976c801aba5e3a850",
+      "git_blob": "118d43f4c3ff6925aabbc8c1339534e8320f5221"
+    },
+    {
+      "path": "drivers/soc/qcom/smem.c",
+      "sha256": "539722eba8bfc9106cdd50a9969e64f2afaeff0c6f6c59f5d502bb6881ea9b0a",
+      "git_blob": "f7f9d593de67f1c48addf931770e17b848743535"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-regmap-divider.h",
+      "sha256": "738403e87d2817ce4ca911d87d2624cc93db9ffa38a3e5f5f466b67c746f65d4",
+      "git_blob": "4fde766b2633beb2f6e6f8eb1d8df0bee9eb5efc"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-rcg.h",
+      "sha256": "128e149a3f94d356a16e294e0ba406452e2a47af0443396cc2ff078da7731e1d",
+      "git_blob": "4fbdf4880d0308714a2d1dc8c510ec3819206b9e"
+    },
+    {
+      "path": "drivers/clk/qcom/gcc-x1e80100-acpi-usb.h",
+      "sha256": "423c3082f52d056e62da8fd10810695c8de78fa5d40baa2d3ba74d1c80ea2dce",
+      "git_blob": "f1ceb2a7cf5e6d5edd4dc5d575a59881ce5d59d5"
+    },
+    {
+      "path": "drivers/clk/qcom/reset.h",
+      "sha256": "ee4ae7a90e5e3544ffa5335ad96511cee659bad16f09f1fa9fc28f1d10db06a3",
+      "git_blob": "fe0561bf53d492da1dac71dd7067e84e46776bab"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-regmap.h",
+      "sha256": "3c8dab9af916ecc46ed515533eb2535222a2ecd172cb9f0abfcbe16ca726735a",
+      "git_blob": "14ec659a3a77f955f0c425758a494442a0674566"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-regmap-mux-div.h",
+      "sha256": "a51e4292681a842f02495ba470f4d20e31a890b230019390be090bb7816e6f9a",
+      "git_blob": "4df6c8d24c248cc053d3a9cb604da0d5c3af40d2"
+    },
+    {
+      "path": "drivers/clk/qcom/gcc-x1e80100.c",
+      "sha256": "811d47f4817137cc99e6c62ae72ca955c7e2c69906110938a4ae838dcc3e3a6c",
+      "git_blob": "aed5aaffc26f43f4492dac7760de272da4931a4d"
+    },
+    {
+      "path": "drivers/clk/qcom/gdsc.h",
+      "sha256": "65a010b884d52e8a86b1c3d0d2248ae8a4dc1f39f6d414985f14220606818268",
+      "git_blob": "78de2c764f05588fb980472636c4c95b26c9e11c"
+    },
+    {
+      "path": "drivers/clk/qcom/gcc-x1e80100-usb4-output.h",
+      "sha256": "0c9756eedf2b9c49ab7572b50595418c2e9de3cad7dfb817bf2545ae41b57ad6",
+      "git_blob": "4552f127123371ff929f897e3fc1ef291e7eaa99"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-regmap-mux.h",
+      "sha256": "3ada36bf130ccfc6b5de7e6cedf9fd27da88f3589ed505def758289107e8f28e",
+      "git_blob": "db6f4cdd9586d1c0866b683f881e933a79370caa"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-hfpll.h",
+      "sha256": "5b69f9614ca06439a6162cdac041fa5d8a8e681130926ae207f84bf29c1a3606",
+      "git_blob": "27b9effcb3fdf5d82c78651a0f04d6f8f51b69f5"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-pll.h",
+      "sha256": "8eca6afa9577d99872c39dba393ce7a21874f8ff899e9476718dc1e0edb821cc",
+      "git_blob": "532f5a9d28882a9ed4a60ed9f3b621bd3e31a855"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-alpha-pll.h",
+      "sha256": "6eb0ff4de568da94e486fc1c5e2b9ddf3db51383ce35ab45908832e780d26697",
+      "git_blob": "3a2157bebc52cd15f55381a068953f21be18f6bb"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-branch.h",
+      "sha256": "bac7dcf51a0da5b27eaa0d4dc276f540fec80013bd4862cfbbc115a50161ef72",
+      "git_blob": "6bc2ba2b5350554005b7f0c84f933580b7582fc7"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-regmap-phy-mux.h",
+      "sha256": "8ed1d6af2f70ae1fcccca1e4b4b7152b53c2bbc763924c11fdcca606536bb531",
+      "git_blob": "614dd384695caf8e6e80e9bd055d3a64b9af955e"
+    },
+    {
+      "path": "drivers/clk/qcom/common.h",
+      "sha256": "9a2f6db86a796403b600f7e0f3a5b3b6a8cfc8f84feccf2d1ec7eeee68f9bc4a",
+      "git_blob": "6f2406f8839e8f432ef34ce32c930cf045f6ae7a"
+    },
+    {
+      "path": "drivers/clk/qcom/clk-krait.h",
+      "sha256": "075ae44118bc9b17203704161525b36fa838481bb96b21e3b6100de0cc224f9a",
+      "git_blob": "f930538c539e2613ef805d53b5ed27a76d175364"
+    },
+    {
+      "path": "drivers/clk/qcom/gcc-x1e80100-usb4-mux.h",
+      "sha256": "012336b99f3142787d4496ee5fc7a802771af4ab84125f71e25f1474f0189308",
+      "git_blob": "68dd193a0be5a15c86e7eaff97f4a70d8f51efe2"
+    },
+    {
+      "path": "include/linux/thunderbolt.h",
+      "sha256": "4006408dfe51c33d253738e3d17c274e6cbba1661f8d58da14100ab51a7c663f",
+      "git_blob": "1be3f202fa15316963ad1cb734fd1e0bc5306857"
+    },
+    {
+      "path": "include/linux/soc/qcom/x1e-usb.h",
+      "sha256": "e90e981d09d4224799a54153a3d901928c6afb5a0d9b20e523c5c894296ad7b3",
+      "git_blob": "d521c7b19c579d4068dd00bd1cb5882db1e7a8f4"
+    },
+    {
+      "path": "include/linux/soc/qcom/smem.h",
+      "sha256": "0334b954f6f0727b035576a312f13ce72bce8fcc6a937ef568004ae5f59ee198",
+      "git_blob": "7e4b0489a4c33a8fecf8b34813ad0033b7debd30"
+    }
+  ]
+}
