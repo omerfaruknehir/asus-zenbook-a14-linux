@@ -1,0 +1,163 @@
+--- a/drivers/pmdomain/core.c
++++ b/drivers/pmdomain/core.c
+@@ -1744,6 +1744,149 @@
+ 				    pm_generic_resume_noirq);
+ }
+ 
++/* SPDX-License-Identifier: GPL-2.0 */
++/*
++ * Private opt-in; no provider sets this flag in this review. Use only for
++ * a domain whose power_on return positively attests accessible hardware.
++ */
++#define GENPD_FLAG_A14_CHECKED_NOIRQ_RESTORE (1U << 14)
++
++/*
++ * Independent noirq-safe verifier. preflight must establish that the
++ * control path and raw readback are available for each participating
++ * domain. attest_on must positively prove physical ON and access; merely
++ * returning the provider power_on result or cached status is forbidden.
++ */
++struct a14_genpd_verify {
++	int (*preflight)(struct generic_pm_domain *);
++	int (*attest_on)(struct generic_pm_domain *);
++	int (*attest_off)(struct generic_pm_domain *);
++	bool (*quarantined)(struct generic_pm_domain *);
++	void (*quarantine)(struct generic_pm_domain *);
++};
++
++static int genpd_a14_attest_tree(struct generic_pm_domain *genpd,
++				   unsigned int depth,
++				   const struct a14_genpd_verify *verify)
++{
++	struct gpd_link *link;
++	int ret;
++
++	if (genpd->flags & GENPD_FLAG_RUNTIME_SLEEP)
++		return -EOPNOTSUPP;
++	if (verify->quarantined(genpd))
++		return -EIO;
++	if (!genpd_status_on_unlocked(genpd))
++		return -EIO;
++	ret = verify->preflight(genpd);
++	if (ret)
++		return ret;
++	list_for_each_entry(link, &genpd->child_links, child_node) {
++		genpd_lock_nested(link->parent, depth + 1);
++		ret = genpd_a14_attest_tree(link->parent, depth + 1, verify);
++		genpd_unlock(link->parent);
++		if (ret)
++			return ret;
++	}
++	return verify->attest_on(genpd);
++}
++
++/* Called with genpd locked, before the first device PM resume callback. */
++static int genpd_a14_sync_power_on(struct generic_pm_domain *genpd,
++				   unsigned int depth,
++				   const struct a14_genpd_verify *verify)
++{
++	struct gpd_link *link, *last = NULL;
++	int ret;
++
++	if (genpd->flags & GENPD_FLAG_RUNTIME_SLEEP)
++		return -EOPNOTSUPP;
++	if (verify->quarantined(genpd))
++		return -EIO;
++	if (genpd_status_on_unlocked(genpd))
++		return genpd_a14_attest_tree(genpd, depth, verify);
++	ret = verify->preflight(genpd);
++	if (ret)
++		return ret;
++	list_for_each_entry(link, &genpd->child_links, child_node) {
++		genpd_sd_counter_inc(link->parent);
++		last = link;
++		genpd_lock_nested(link->parent, depth + 1);
++		ret = genpd_a14_sync_power_on(link->parent, depth + 1, verify);
++		genpd_unlock(link->parent);
++		if (ret)
++			goto unwind;
++	}
++
++	ret = _genpd_power_on(genpd, false);
++	if (!ret)
++		ret = verify->attest_on(genpd);
++	if (ret) {
++		/* An unverified transition may be partially ON. Retain support. */
++		if (verify->attest_off(genpd)) {
++			verify->quarantine(genpd);
++			return ret;
++		}
++		goto unwind;
++	}
++	genpd->status = GENPD_STATE_ON;
++	genpd_update_accounting(genpd);
++	return 0;
++
++unwind:
++	/*
++	 * Only this failed child's requests are cancelled. An ancestor that
++	 * physically came on stays ON and retains its own upstream requests.
++	 */
++	if (last)
++		list_for_each_entry(link, &genpd->child_links, child_node) {
++			genpd_sd_counter_dec(link->parent);
++			if (link == last)
++				break;
++		}
++	return ret;
++}
++
++int genpd_a14_resume_noirq_review(struct generic_pm_domain *, struct device *,
++				 const struct a14_genpd_verify *);
++int genpd_a14_resume_noirq_review(struct generic_pm_domain *genpd,
++				 struct device *dev,
++				 const struct a14_genpd_verify *verify)
++{
++	int ret;
++
++	if ((genpd->flags & GENPD_FLAG_RUNTIME_SLEEP) ||
++	    !verify || !verify->preflight || !verify->attest_on ||
++	    !verify->attest_off || !verify->quarantined || !verify->quarantine)
++		return -EOPNOTSUPP;
++	genpd_lock(genpd);
++	if (device_awake_path(dev) && genpd_is_active_wakeup(genpd) &&
++	    !device_out_band_wakeup(dev)) {
++		/* The corresponding suspend path did not stop/account this device. */
++		ret = genpd_a14_attest_tree(genpd, 0, verify);
++		genpd_unlock(genpd);
++		return ret ? ret : pm_generic_resume_noirq(dev);
++	}
++	if (!genpd->suspended_count) {
++		genpd_unlock(genpd);
++		return -EINVAL;
++	}
++	ret = genpd_a14_sync_power_on(genpd, 0, verify);
++	if (!ret)
++		genpd->suspended_count--;
++	genpd_unlock(genpd);
++	if (ret)
++		return ret;
++
++	if (genpd->dev_ops.stop && genpd->dev_ops.start &&
++	    !pm_runtime_status_suspended(dev)) {
++		ret = genpd_start_dev(genpd, dev);
++		if (ret)
++			return ret;
++	}
++	return pm_generic_resume_noirq(dev);
++}
++
+ /**
+  * genpd_finish_resume - Completion of resume of device in an I/O PM domain.
+  * @dev: Device to resume.
+@@ -1763,6 +1906,10 @@
+ 	if (IS_ERR(genpd))
+ 		return -EINVAL;
+ 
++	if (resume_noirq == pm_generic_resume_noirq &&
++	    (genpd->flags & GENPD_FLAG_A14_CHECKED_NOIRQ_RESTORE))
++		return genpd_a14_resume_noirq_review(genpd, dev, NULL);
++
+ 	if (genpd->flags & GENPD_FLAG_RUNTIME_SLEEP)
+ 		return resume_noirq(dev);
+ 	if (device_awake_path(dev) && genpd_is_active_wakeup(genpd) &&
