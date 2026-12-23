@@ -2,6 +2,24 @@
 
 Source reconciliation and patch tracking for the UX3407RA (Qualcomm X1E80100), focused on native ACPI platform support.
 
+## Hardware support at a glance
+
+For every component, its status, actual validation evidence and remaining work, see the [hardware support matrix](docs/HARDWARE-SUPPORT.md). This covers the broader native ACPI project and the physical UX3407RA, not a claim that the current public-source reconstruction is a complete driver distribution.
+
+| Area | Status |
+|---|---|
+| UEFI/GRUB, Secure Boot, CPU, NVMe | Working; full CPU power/performance parity partial |
+| Adreno GPU, internal OLED, HDMI, backlight, DDC/CI | Working; HDR, PSR, external resume and Type-C DP partial/WIP |
+| Speaker and microphone, EC/input, fan and battery | Working core paths; audio quality, idle power, charge-limit regressions and full EC parity partial |
+| Wi-Fi, Bluetooth, USB host and Type-C charging | Basic operation working; low-power, high-speed/dock and wake qualification partial |
+| USB4/Thunderbolt | Controllers enumerated; operational USB4/PCIe tunneling not verified |
+| RGB/IR cameras, privacy, ambient color/light | RGB and light sensing working, IR partial, 720p and human presence WIP |
+| TPM/IMA and Secure Boot | Physically qualified; complete HSI/TEE/firmware-update coverage partial |
+| Iris video codec, NPU | Not qualified; substantial WIP |
+| s2idle/Modern Standby and wake | Partial; deep platform residency and flexible wake-source parity not established |
+
+Current reference: December 22 DPM observer running on the laptop, identified by GNU build ID rather than its inherited kernel version timestamp.
+
 ## Historical source checkpoint (v60-r8)
 
 - Linux upstream tag: `v7.4-rc1`
@@ -23,7 +41,7 @@ git apply ../patches/historical-r8-v7.4-rc1.patch
 
 ## Current source status
 
-Later Native1 and Native24 updates are being reconciled against their original manifests and integration records. This historical checkpoint is **not** the December 22 DPM observer kernel or the latest integrated source. Independent experimental patches must remain separated from hardware-tested releases.
+The [verified Native1 source overlay branch](https://github.com/omerfaruknehir/asus-zenbook-a14-linux/tree/recovery/native1-verified-source/source-overlays/native1), [Native24 observer patch](patches/native24/README.md), and [separate experimental deltas](patches/experimental/README.md) record later recovery work. Later Native24 source is still being reconciled against original manifests and integration records. This historical checkpoint is **not** the December 22 DPM observer kernel or the latest integrated source. Independent experimental patches must remain separated from hardware-tested releases.
 
 ## Related work
 
