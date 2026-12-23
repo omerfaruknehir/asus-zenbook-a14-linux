@@ -1,0 +1,7 @@
+# Guard2 / retained V2 recovery source inputs
+
+Authenticated source-only subset of the December 15 Guard2 build-recovery archive. The original archive SHA-256 is `37f955f54519343c7933bf2f1f1f3e8392efb5309a37bcb668b55923ea4e4482`. Thirty regular UTF-8 C/header files were extracted byte-for-byte, with per-file SPDX notices, SHA-256 and Git blob identities. The [manifest](SOURCE-MANIFEST.json) records the original relative paths. One small header lacking an explicit SPDX notice is excluded pending review.
+
+The source includes Qualcomm clock, USB, RPMh and interconnect changes; DRM DP/DPU, PCIe, NVMe and I2C inputs. It is kept apart from the earlier Native24 retained input subset because four overlapping file versions differ. The GCC X1E80100 file SHA-256 `74ba887766fd4d6a769a0911dd347177bb347d5c39061807173136b067542d96` matches the exact retained V2 source independently documented in the December 21 qualification record. This does not imply that every file was the final linked input for the running kernel.
+
+A complete build requires the original per-slot source lineage and matching kernel configuration and headers. This archive does not contain the exact source of the retained DispCC object. The recovered DPM dispatcher patch separately applies to the verified upstream preimage. No source approximation is presented as a deployed binary match. Do not install or build against these files wholesale without integration and validation.

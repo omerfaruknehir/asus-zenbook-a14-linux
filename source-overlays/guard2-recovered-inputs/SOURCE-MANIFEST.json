@@ -1,0 +1,187 @@
+{
+  "archive_sha256": "37f955f54519343c7933bf2f1f1f3e8392efb5309a37bcb668b55923ea4e4482",
+  "status": "Guard2 recovery overlay; retained build input subset, not full integrated source",
+  "excluded": "include/linux/soc/qcom/a14-usb4-icc.h (license review)",
+  "files": [
+    {
+      "path": "drivers/clk/qcom/gcc-x1e80100-acpi-usb.h",
+      "sha256": "69bfd647a4d5e29a766149470fec8260e1b85e02b2172cdaccc21d6b3e2c7ee4",
+      "bytes": 32993,
+      "git_blob": "90f2501d91b3853bb161d3a73bbd96a7c9e478da"
+    },
+    {
+      "path": "drivers/clk/qcom/gcc-x1e80100.c",
+      "sha256": "74ba887766fd4d6a769a0911dd347177bb347d5c39061807173136b067542d96",
+      "bytes": 219735,
+      "git_blob": "3009ff1c1653432413d0ceb16b85b4b3b72462a5"
+    },
+    {
+      "path": "drivers/gpu/drm/msm/disp/dpu1/dpu_core_perf.c",
+      "sha256": "d4e0d8752d432b5f06b18171f843093c91fae143ef66a6a405ed6fc0c37ae55d",
+      "bytes": 18300,
+      "git_blob": "2e436332898a7d659622cca86ebe87f054ed6213"
+    },
+    {
+      "path": "drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c",
+      "sha256": "02d68254f5c431457e9ddc477af1735e85e31db48c5aae18eaf33dfdd921e284",
+      "bytes": 66062,
+      "git_blob": "55848e06f2f1665e0238995357b6486abcd1331a"
+    },
+    {
+      "path": "drivers/gpu/drm/msm/dp/dp_ctrl.c",
+      "sha256": "89a55b44523d4508482bda8be811e9ae8241f56f8b829496fa72d0523bf3b312",
+      "bytes": 117634,
+      "git_blob": "330ebe88ebef1d9faac611d72214413ed0b27eda"
+    },
+    {
+      "path": "drivers/gpu/drm/msm/dp/dp_ctrl.h",
+      "sha256": "8068ed27279e5171ceb0a033d2f72cfd5f8f46a393b047059efb973ee1af6131",
+      "bytes": 3729,
+      "git_blob": "ba9054c862aafce36e7adfaf0f5a530c49542b49"
+    },
+    {
+      "path": "drivers/gpu/drm/msm/dp/dp_display.c",
+      "sha256": "41407334ad98f8ab3543f7ec55a129a5d8b6337cefb4a449f441f5893fb474e2",
+      "bytes": 110179,
+      "git_blob": "89eebbd95975f52e13d889c5bd4fbd31f9375f77"
+    },
+    {
+      "path": "drivers/i2c/busses/i2c-qcom-geni.c",
+      "sha256": "78a8eca5801d1c03b7ffd8ab054d563d8486a77719f12ecbc22d482eab0724b0",
+      "bytes": 40873,
+      "git_blob": "56797522cf2cdd89672727a1f343497a2ec25433"
+    },
+    {
+      "path": "drivers/interconnect/a14-dwc3-icc.h",
+      "sha256": "feea4bffede69254b01981354e3676541ba5cf835cc06d5069c40ad2ad34726c",
+      "bytes": 1090,
+      "git_blob": "037f0e720d0f7beca42eaf4797a7ac9804d17661"
+    },
+    {
+      "path": "drivers/interconnect/core.c",
+      "sha256": "84ec87e6c91a2cd56b886c1ad621346e992db213c7ef6e5442fb9c47070c42f0",
+      "bytes": 39974,
+      "git_blob": "fb94a9e1acddb264da055ef4442b5de0addad7a9"
+    },
+    {
+      "path": "drivers/interconnect/internal.h",
+      "sha256": "17193108453449ede9eb4f3709d35d58e931f015ebc892134c635150256f9489",
+      "bytes": 1361,
+      "git_blob": "3b9d50589c01a799ebf11446ce6122257c1f72ea"
+    },
+    {
+      "path": "drivers/interconnect/qcom/a14-ddr-scope.h",
+      "sha256": "37d3cb56c5132d10ffac5df5dfba365920e70fe5e9ec8ad59ae662329cd21f1d",
+      "bytes": 383,
+      "git_blob": "3089602e089a11ab0eec864fcacc96eceed8093d"
+    },
+    {
+      "path": "drivers/interconnect/qcom/bcm-voter.c",
+      "sha256": "17a8715612161c0bdfdc4f2754af28fa35abcdeab370307ae509e9e4eba089d8",
+      "bytes": 34208,
+      "git_blob": "0361f20864d08a7f754fd60ce0ca31e056359b5f"
+    },
+    {
+      "path": "drivers/interconnect/qcom/bcm-voter.h",
+      "sha256": "ab2801b86bda71bc7e67ed03b2c33e5b75953eb69fbd3e5681cd4878432236ba",
+      "bytes": 2113,
+      "git_blob": "da92c2bb2f7454cede1b521c8b1ee5a29e093b95"
+    },
+    {
+      "path": "drivers/interconnect/qcom/icc-common.h",
+      "sha256": "cad2eafb29932aa60b87aaa8b2e85ed63f0bb28d2747810fffe14621bb2b4c32",
+      "bytes": 485,
+      "git_blob": "af4b5a6f30b71b639841fcae7135e6bf3abaf137"
+    },
+    {
+      "path": "drivers/interconnect/qcom/icc-rpmh.c",
+      "sha256": "8458253cd89c37fd9002f1ba48aa10ad2048693aba81e787ca8de2b689cb2922",
+      "bytes": 46221,
+      "git_blob": "079266b9503859bbc0d774761397e7f99314f170"
+    },
+    {
+      "path": "drivers/interconnect/qcom/icc-rpmh.h",
+      "sha256": "625d6eb524bc2b0e01386112e3aeac0708e2f85f9b282db7214e28708842d59b",
+      "bytes": 5493,
+      "git_blob": "673a9a8d5b7e3743a2963825fe2207ec8d9ce5ce"
+    },
+    {
+      "path": "drivers/interconnect/trace.h",
+      "sha256": "ffb6d657eed5c2c8c5653e71cbc7c3109b37dc6cd33506eee64378678564a95f",
+      "bytes": 1886,
+      "git_blob": "2063735465289faac2c3d3ab7011733d722e0d8d"
+    },
+    {
+      "path": "drivers/nvme/host/pci.c",
+      "sha256": "0d2180a5294a68f217ba8eab848d4e168c0b018d20b319db57990ccc9394fb0d",
+      "bytes": 127183,
+      "git_blob": "407d513ed952ed5060ef9cb3baaaf263a232f25a"
+    },
+    {
+      "path": "drivers/pci/pcie/portdrv.c",
+      "sha256": "7573d86f317f3ab7a07a2fbebb46b9520a3b92b05ab994e9a5695a78f3d2f6cc",
+      "bytes": 23823,
+      "git_blob": "d6d02a96d54030bbe697e42534b59edec91beb2b"
+    },
+    {
+      "path": "drivers/pmdomain/qcom/rpmhpd.c",
+      "sha256": "8a7acef84f27b0dcdf9ccfc9410bd835bce0c386316cdeaf88dc256d7a064a14",
+      "bytes": 61233,
+      "git_blob": "888dc2b056ab77d09cf308fd63a882a2fc996bec"
+    },
+    {
+      "path": "drivers/soc/qcom/rpmh-internal.h",
+      "sha256": "0623bd010f6c1890947e86c444900da4e53eeb4eae61d98a14d75a6e985802f1",
+      "bytes": 6501,
+      "git_blob": "dd7ebba0305660a53a76ac97d16b6ff12d2a5dcf"
+    },
+    {
+      "path": "drivers/soc/qcom/rpmh.c",
+      "sha256": "d26aebcffe48d28a290aecef3292bd210a92f5a9d7a12a7d62371ab953ae0d7e",
+      "bytes": 33877,
+      "git_blob": "91b33b352c419c4b9e3f07b94a8d738359fa6d0e"
+    },
+    {
+      "path": "drivers/soc/qcom/x1e-acpi-usb.c",
+      "sha256": "c4ecf3b262985543fd8ecc03a4a3fff24f9f2a6a6cc2b82a349b250ab8db9682",
+      "bytes": 75690,
+      "git_blob": "ed67f8cff58fb72627b238188c08acc2b322de20"
+    },
+    {
+      "path": "drivers/usb/core/usb-acpi.c",
+      "sha256": "f327fd9c83635d0fec2f64f213e0d16315e244e30fbbbd25556143cdffe391ea",
+      "bytes": 10901,
+      "git_blob": "0e9002d10a91f3db3c3c3a3c2af6fd71f4cf03d2"
+    },
+    {
+      "path": "include/linux/soc/qcom/a14-dpu-icc.h",
+      "sha256": "9e05ed98fcf08696e496cfae8f31898843ac5366a72b6b5828164ac264226d58",
+      "bytes": 1216,
+      "git_blob": "6d63a55b76bae0ca1feb4ba0eab51b06eb29555b"
+    },
+    {
+      "path": "include/linux/soc/qcom/a14-pcie-icc.h",
+      "sha256": "85bbe356586ce172c1dfb3d2137bd93dea6242486c7377dec748fd1c7899b30c",
+      "bytes": 1229,
+      "git_blob": "2367288746a381b7079db833da635f56797341aa"
+    },
+    {
+      "path": "include/linux/soc/qcom/a14-qup.h",
+      "sha256": "355934340dbbddabafba7b56de3ed5b78d08458980044ff0054bb00ed5071c47",
+      "bytes": 4526,
+      "git_blob": "c285d4b14bef88ea0f0d6d40e83644f779f8350a"
+    },
+    {
+      "path": "include/linux/soc/qcom/x1e-usb.h",
+      "sha256": "8634cc4892210228de6e3d2d9839bdbdb1e9426662b2c480548a735868db2d74",
+      "bytes": 3663,
+      "git_blob": "d29cd24a4b4f99d26b7e9bc74f67b58700e2d5c1"
+    },
+    {
+      "path": "include/soc/qcom/rpmh.h",
+      "sha256": "d19a3454067d2233a289045ae3058588d43f0b456152f60244026f33ff4146db",
+      "bytes": 2657,
+      "git_blob": "1cb2bf9500ca63bbaebeaa11ab792c0392489cf9"
+    }
+  ]
+}
