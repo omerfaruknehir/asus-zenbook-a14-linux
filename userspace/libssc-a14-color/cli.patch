@@ -1,0 +1,26 @@
+--- a/src/libssc-cli.c
++++ b/src/libssc-cli.c
+@@ -110,6 +110,15 @@
+ 	fflush(stdout);
+ }
+ 
++static void color_measurement (SSCSensorLight *sensor, gfloat lux, gfloat cct,
++                               gfloat x, gfloat y, gfloat X, gfloat Y, gfloat Z,
++                               gint accuracy, gpointer user_data)
++{
++	g_printf ("Color sensor: %.3f lux, %.1f K, xy=(%.6f, %.6f), XYZ=(%.4f, %.4f, %.4f), accuracy=%d\n",
++		  lux, cct, x, y, X, Y, Z, accuracy);
++	fflush (stdout);
++}
++
+ /*****************************************************************************/
+ 
+ static gboolean
+@@ -224,6 +233,7 @@
+ 			  	  "measurement",
+ 			  	  G_CALLBACK (light_measurement),
+ 			  	  NULL);
++		g_signal_connect (light, "color-measurement", G_CALLBACK (color_measurement), NULL);
+ 		if (!ssc_sensor_light_open_sync (light, NULL, &err)) {
+ 			g_printf ("Unable to open light sensor: %s\n", err ? err->message : "UNKNOWN");
+ 			return OPEN_FAIL_EXIT_CODE;

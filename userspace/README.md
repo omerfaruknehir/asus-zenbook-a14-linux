@@ -7,7 +7,7 @@ Snapshot from the physical UX3407RA running Native24, 2026-12-23. These are reco
 | Fn Lock persistence | Service running/enabled; Python helper and kernel-specific drop-ins included. Requires the A14 kernel's acknowledged Fn Lock sysfs interface and a writable state directory. |
 | Fan profile/OS power mode synchronization | Service running/enabled; Python helper included. Requires ASUS fan profile sysfs and power-profiles-daemon. Does not change fan curves directly. |
 | SSC Hexagon RPC | Path and daemon running/enabled; path unit recovered. Daemon unit and complete userspace dependency chain not yet recovered; not independently installable. |
-| Ambient light via SSC | iio-sensor-proxy running; AF_QIPCRTR drop-in included. A second drop-in is not yet recovered. Requires modified SSC userspace; standard package alone is insufficient for this configuration. |
+| Ambient light via SSC | iio-sensor-proxy running; AF_QIPCRTR drop-in included. A second drop-in is not yet recovered. The [libssc ambient-light/color patch set](libssc-a14-color/README.md) is recovered; standard package alone is insufficient for this configuration. |
 | Proximity via SSC | Experimental udev rule included; live HasProximity=false. Not working as a desktop proximity sensor. |
 | IR camera CCI runtime PM | Device-specific udev rule recovered. Current camera privacy and full mode qualification are tracked separately. |
 | RTC alarm backend | Kernel-version-gated module-load rules recovered for Native1/22/23/24 and earlier r12. Depends on the corresponding kernel modules. |
@@ -27,7 +27,7 @@ There is deliberately no bulk installer. Inspect the hardware support matrix and
 - Two udev rules contained machine-specific user ownership; general-purpose replacements need separate review.
 - `a14-ssc-hexagonrpcd.service`, `90-a14-ssc.conf` and `90-a14-x1e-deep.conf` were not readable in the unprivileged inventory; no substitute has been invented.
 - Old inactive camera, audio, suspend, power and CPU tuning trial units are not promoted to supported services; their source recovery and qualification remain separate.
-- Modified sensor-proxy/libssc, fwupd integration, and other userspace components are not yet complete in the repository.
+- Modified sensor-proxy and fwupd integration, complete libssc source packaging, and other userspace components are not yet complete in the repository.
 
 ## Source manifest
 

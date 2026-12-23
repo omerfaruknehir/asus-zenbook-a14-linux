@@ -1,0 +1,105 @@
+--- a/src/libssc-sensor-light.c
++++ b/src/libssc-sensor-light.c
+@@ -21,9 +21,11 @@
+ #include "ssc-common.pb-c.h"
+ #include "ssc-sensor-light.pb-c.h"
+ #include "libssc-sensor-light.h"
++#include "libssc-a14-color-private.h"
+ 
+ enum {
+ 	SIGNAL_MEASUREMENT,
++	SIGNAL_COLOR_MEASUREMENT,
+ 	N_SIGNALS
+ };
+ static guint signals[N_SIGNALS];
+@@ -38,11 +40,15 @@
+ typedef struct {
+ 	SSCSensorLight *sensor;
+ 	gfloat intensity;
++	gboolean has_color;
++	gfloat color[7];
++	gint accuracy;
+ } SignalContext;
+ 
+ static void
+ signal_context_free (SignalContext *ctx)
+ {
++	g_object_unref (ctx->sensor);
+ 	g_slice_free (SignalContext, ctx);
+ }
+ 
+@@ -53,6 +59,10 @@
+ 	SignalContext *ctx = user_data;
+ 
+ 	g_signal_emit (ctx->sensor, signals[SIGNAL_MEASUREMENT], 0, ctx->intensity);
++	if (ctx->has_color)
++		g_signal_emit (ctx->sensor, signals[SIGNAL_COLOR_MEASUREMENT], 0,
++			       ctx->color[0], ctx->color[1], ctx->color[2], ctx->color[3],
++			       ctx->color[4], ctx->color[5], ctx->color[6], ctx->accuracy);
+ 
+ 	return G_SOURCE_REMOVE;
+ }
+@@ -80,15 +90,26 @@
+ 			return;
+ 		}
+ 
+-		/* Only report intensity in Lux, raw sensor values are ignored */
++		/* Keep the existing lux ABI; publish validated color data separately. */
+ 		if (msg->n_intensity >= 1) {
+ 			intensity = msg->intensity[0];
+ 
+ 			/* Emit signal in main context instead of thread's context if intensity is positive */
+-			if (intensity >= 0.0) {
++			if (isfinite (intensity) && intensity >= 0.0) {
+ 				ctx = g_slice_new0 (SignalContext);
+-				ctx->sensor = sensor;
++				g_autofree gchar *type = NULL;
++				g_autofree gchar *name = NULL;
++				ctx->sensor = g_object_ref (sensor);
+ 				ctx->intensity = intensity;
++				g_object_get (sensor, SSC_SENSOR_DATA_TYPE, &type,
++					      SSC_SENSOR_NAME, &name, NULL);
++				if (g_strcmp0 (type, "color") == 0 &&
++				    g_strcmp0 (name, "veml3328") == 0 &&
++				    ssc_a14_color_valid (msg->intensity, msg->n_intensity, msg->accuracy)) {
++					ctx->has_color = TRUE;
++					memcpy (ctx->color, msg->intensity, sizeof ctx->color);
++					ctx->accuracy = msg->accuracy;
++				}
+ 				g_idle_add_full (G_PRIORITY_DEFAULT_IDLE, emit_signal, ctx, (GDestroyNotify)signal_context_free);
+ 			}
+ 		}
+@@ -240,6 +261,11 @@
+ 		0, NULL, NULL, NULL,
+ 		G_TYPE_NONE,
+ 		1, G_TYPE_FLOAT);
++	signals[SIGNAL_COLOR_MEASUREMENT] = g_signal_new ("color-measurement",
++		G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_FIRST,
++		0, NULL, NULL, NULL, G_TYPE_NONE, 8,
++		G_TYPE_FLOAT, G_TYPE_FLOAT, G_TYPE_FLOAT, G_TYPE_FLOAT,
++		G_TYPE_FLOAT, G_TYPE_FLOAT, G_TYPE_FLOAT, G_TYPE_INT);
+ }
+ 
+ static void
+@@ -268,13 +294,20 @@
+ void
+ ssc_sensor_light_new (GCancellable *cancellable, GAsyncReadyCallback callback, gpointer user_data)
+ {
++	g_autofree gchar *vendor = NULL;
++	g_autofree gchar *product = NULL;
++	const gchar *type = "ambient_light";
++	if (g_file_get_contents ("/sys/class/dmi/id/sys_vendor", &vendor, NULL, NULL) &&
++	    g_file_get_contents ("/sys/class/dmi/id/product_name", &product, NULL, NULL) &&
++	    ssc_a14_color_model (g_strstrip (vendor), g_strstrip (product)))
++		type = "color";
+ 	g_async_initable_new_async (
+ 			SSC_TYPE_SENSOR_LIGHT,
+ 			G_PRIORITY_DEFAULT,
+ 			cancellable,
+ 			callback,
+ 			user_data,
+-			SSC_SENSOR_DATA_TYPE, "ambient_light",
++			SSC_SENSOR_DATA_TYPE, type,
+ 			NULL);
+ }
+ 
