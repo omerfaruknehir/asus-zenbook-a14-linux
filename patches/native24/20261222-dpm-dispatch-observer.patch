@@ -1,0 +1,151 @@
+--- a/drivers/base/power/main.c
++++ b/drivers/base/power/main.c
+@@ -37,6 +37,10 @@
+ #include <linux/thermal.h>
+ #include <linux/timer.h>
+ #include <linux/nmi.h>
++#ifdef A14_DPM_DISPATCH_OBSERVE
++#include <linux/dmi.h>
++#include <linux/platform_device.h>
++#endif
+ 
+ #include "../base.h"
+ #include "power.h"
+@@ -969,11 +973,79 @@
+  *
+  * Runtime PM is disabled for @dev while this function is being executed.
+  */
++
++#ifdef A14_DPM_DISPATCH_OBSERVE
++/* Same slot ABI as the bounded offline trace verifier. */
++#define A14_DPM_CALLBACK	BIT(8)
++#define A14_DPM_ERROR		BIT(9)
++#define A14_DPM_SKIPPED		BIT(10)
++#define A14_DPM_DRIVER_OP	BIT(11)
++
++static int a14_dpm_observe_slot(struct device *dev)
++{
++	const char *name = dev_name(dev);
++	const char *driver = dev_driver_string(dev);
++	struct resource *res;
++
++	if (dev->bus != &platform_bus_type || dev->of_node ||
++	    !dmi_match(DMI_SYS_VENDOR, "ASUSTeK COMPUTER INC.") ||
++	    !dmi_match(DMI_BOARD_NAME, "UX3407RA"))
++		return -1;
++	if (!strcmp(name, "msm_dpu.0") && !strcmp(driver, "msm_dpu"))
++		return 0;
++	if (!strcmp(driver, "msm-dp-display")) {
++		if (!strcmp(name, "msm-dp-display.0"))
++			return 1;
++		if (!strcmp(name, "msm-dp-display.1"))
++			return 2;
++		if (!strcmp(name, "msm-dp-display.2"))
++			return 3;
++		if (!strcmp(name, "msm-dp-display.3"))
++			return 4;
++		return -1;
++	}
++	if (!strcmp(name, "msm-mdss.0") && !strcmp(driver, "msm-mdss"))
++		return 5;
++	if (strcmp(driver, "dispcc-x1e80100"))
++		return -1;
++	res = platform_get_resource(to_platform_device(dev), IORESOURCE_MEM, 0);
++	return res && res->start == 0x0af00000 && resource_size(res) == 0x20000 ? 6 : -1;
++}
++
++static void a14_dpm_observe(struct device *dev, pm_message_t state, bool early,
++			    bool present, bool start, bool skipped, int error)
++{
++	int slot, flags = 0;
++
++	if (!trace_suspend_resume_enabled() ||
++	    state.event != (early ? PM_EVENT_RESUME : PM_EVENT_SUSPEND))
++		return;
++	slot = a14_dpm_observe_slot(dev);
++	if (slot < 0)
++		return;
++	if (present)
++		flags |= A14_DPM_CALLBACK;
++	/* A subsystem wrapper is not proof of a bound leaf driver callback. */
++	if (!skipped && dev->driver && dev->driver->pm &&
++	    pm_late_early_op(dev->driver->pm, state))
++		flags |= A14_DPM_DRIVER_OP;
++	if (skipped)
++		flags |= A14_DPM_SKIPPED;
++	if (error)
++		flags |= A14_DPM_ERROR;
++	trace_suspend_resume(early ? "a14_dpm_early" : "a14_dpm_late",
++			     slot | flags, start);
++}
++#endif
++
+ static void device_resume_early(struct device *dev, pm_message_t state, bool async)
+ {
+ 	pm_callback_t callback = NULL;
+ 	const char *info = NULL;
+ 	int error = 0;
++#ifdef A14_DPM_DISPATCH_OBSERVE
++	bool a14_observed = false;
++#endif
+ 	DECLARE_DPM_WATCHDOG_ON_STACK(wd);
+ 
+ 	TRACE_DEVICE(dev);
+@@ -1017,6 +1089,10 @@
+ 	}
+ 
+ Run:
++#ifdef A14_DPM_DISPATCH_OBSERVE
++	a14_dpm_observe(dev, state, true, !!callback, true, false, 0);
++	a14_observed = true;
++#endif
+ 	error = dpm_run_callback(callback, dev, state, info);
+ 
+ End:
+@@ -1029,6 +1105,12 @@
+ Out:
+ 	TRACE_RESUME(error);
+ 
++#ifdef A14_DPM_DISPATCH_OBSERVE
++	if (!a14_observed)
++		a14_dpm_observe(dev, state, true, false, true, true, 0);
++	a14_dpm_observe(dev, state, true, a14_observed && !!callback, false,
++			!a14_observed, error);
++#endif
+ 	complete_all(&dev->power.completion);
+ 
+ 	if (error) {
+@@ -1720,6 +1802,9 @@
+ 	pm_callback_t callback = NULL;
+ 	const char *info = NULL;
+ 	int error = 0;
++#ifdef A14_DPM_DISPATCH_OBSERVE
++	bool a14_observed = false;
++#endif
+ 	DECLARE_DPM_WATCHDOG_ON_STACK(wd);
+ 
+ 	TRACE_DEVICE(dev);
+@@ -1775,6 +1860,10 @@
+ 	}
+ 
+ Run:
++#ifdef A14_DPM_DISPATCH_OBSERVE
++	a14_dpm_observe(dev, state, false, !!callback, true, false, 0);
++	a14_observed = true;
++#endif
+ 	error = dpm_run_callback(callback, dev, state, info);
+ 	if (error) {
+ 		WRITE_ONCE(async_error, error);
+@@ -1793,6 +1882,12 @@
+ 
+ Complete:
+ 	TRACE_SUSPEND(error);
++#ifdef A14_DPM_DISPATCH_OBSERVE
++	if (!a14_observed)
++		a14_dpm_observe(dev, state, false, false, true, true, 0);
++	a14_dpm_observe(dev, state, false, a14_observed && !!callback, false,
++			!a14_observed, error);
++#endif
+ 	complete_all(&dev->power.completion);
+ 
+ 	if (error || READ_ONCE(async_error))
