@@ -1,0 +1,1509 @@
+#include "a14_native.h"
+// SPDX-License-Identifier: GPL-2.0
+// Copyright (c) 2021, Linaro Limited
+
+#include <dt-bindings/firmware/qcom,scm.h>
+#include <dt-bindings/soc/qcom,gpr.h>
+#include <linux/dma-mapping.h>
+#include <linux/err.h>
+#include <linux/firmware/qcom/qcom_scm.h>
+#include <linux/init.h>
+#include <linux/module.h>
+#include <linux/mutex.h>
+#include <linux/of.h>
+#include <linux/of_reserved_mem.h>
+#include <linux/platform_device.h>
+#include <linux/slab.h>
+#include <linux/spinlock.h>
+#include <linux/workqueue.h>
+#include <sound/pcm.h>
+#include <sound/pcm_params.h>
+#include <sound/soc.h>
+#include <sound/soc-dapm.h>
+#include <asm/div64.h>
+#include <asm/dma.h>
+#include "audioreach.h"
+#include "q6apm.h"
+
+#define DRV_NAME "q6apm-dai"
+#define POS_BUFFER_BYTES	4096
+
+#define PLAYBACK_MIN_NUM_PERIODS	2
+#define PLAYBACK_MAX_NUM_PERIODS	8
+#define PLAYBACK_MAX_PERIOD_SIZE	65536
+#define PLAYBACK_MIN_PERIOD_SIZE	128
+#define CAPTURE_MIN_NUM_PERIODS		2
+#define CAPTURE_MAX_NUM_PERIODS		8
+#define CAPTURE_MAX_PERIOD_SIZE		65536
+#define CAPTURE_MIN_PERIOD_SIZE		6144
+#define BUFFER_BYTES_MAX (PLAYBACK_MAX_NUM_PERIODS * PLAYBACK_MAX_PERIOD_SIZE)
+#define BUFFER_BYTES_MIN (PLAYBACK_MIN_NUM_PERIODS * PLAYBACK_MIN_PERIOD_SIZE)
+#define COMPR_PLAYBACK_MAX_FRAGMENT_SIZE (32 * 1024)
+#define COMPR_PLAYBACK_MAX_NUM_FRAGMENTS 16
+#define COMPR_PLAYBACK_MIN_FRAGMENT_SIZE (8 * 1024)
+#define COMPR_PLAYBACK_MIN_NUM_FRAGMENTS (4)
+#define SID_MASK_DEFAULT	0xF
+
+#define Q6APM_MAX_SCM_REGIONS	16
+#define Q6APM_POOL_MAX_STREAMS	8
+
+struct q6apm_scm_region {
+	phys_addr_t addr;
+	size_t size;
+	u64 src_perms;
+	bool assigned;
+};
+
+static const struct snd_compr_codec_caps q6apm_compr_caps = {
+	.codec = SND_AUDIOCODEC_MP3,
+	.num_descriptors = 1,
+	.descriptor[0].max_ch = 2,
+	.descriptor[0].sample_rates = { 48000 },
+	.descriptor[0].num_sample_rates = 1,
+	.descriptor[0].modes = SND_AUDIOCHANMODE_MP3_STEREO |
+			       SND_AUDIOCHANMODE_MP3_JOINTSTEREO,
+};
+
+enum stream_state {
+	Q6APM_STREAM_IDLE = 0,
+	Q6APM_STREAM_STOPPED,
+	Q6APM_STREAM_RUNNING,
+	Q6APM_STREAM_PREPARED,
+};
+
+struct q6apm_dai_rtd {
+	struct snd_pcm_substream *substream;
+	struct snd_compr_stream *cstream;
+	struct snd_codec codec;
+	struct snd_compr_params codec_param;
+	struct snd_dma_buffer dma_buffer;
+	struct sh_mem_pull_push_mode_position_buffer *pos_buffer;
+	uint32_t last_pos_index;
+	phys_addr_t phys;
+	phys_addr_t pos_phys;
+	unsigned int pcm_size;
+	unsigned int push_pull_size;
+	unsigned int pcm_count;
+	unsigned int periods;
+	uint64_t bytes_sent;
+	uint64_t bytes_received;
+	uint64_t copied_total;
+	uint16_t bits_per_sample;
+	snd_pcm_uframes_t queue_ptr;
+	struct mutex compr_lock;
+	int compr_error;
+	bool compr_finished;
+	enum stream_state state;
+	bool graph_started;
+	bool system_quiesced;
+	struct q6apm_graph *graph;
+	spinlock_t lock;
+	struct work_struct mic_work;
+	atomic_t mic_pending;
+	atomic_t mic_error;
+	bool mic_capture;
+	bool notify_on_drain;
+};
+
+struct q6apm_dai_data {
+	struct device *dev;
+	long long sid;
+	bool use_scm_assign;
+	bool has_reserved_mem;
+	size_t reserved_buf_size;
+	struct mutex scm_lock; /* protects scm_regions and num_scm_regions */
+	struct q6apm_scm_region scm_regions[Q6APM_MAX_SCM_REGIONS];
+	int num_scm_regions;
+};
+
+static int q6apm_dai_scm_assign(struct q6apm_dai_data *pdata,
+				phys_addr_t addr, size_t size)
+{
+	struct qcom_scm_vmperm dst[] = {
+		{ .vmid = QCOM_SCM_VMID_HLOS, .perm = QCOM_SCM_PERM_RW },
+		{ .vmid = QCOM_SCM_VMID_MSS_MSA, .perm = QCOM_SCM_PERM_RW },
+		{ .vmid = QCOM_SCM_VMID_LPASS, .perm = QCOM_SCM_PERM_RW },
+	};
+	struct q6apm_scm_region *r;
+	u64 src = BIT(QCOM_SCM_VMID_HLOS);
+	int ret;
+
+	mutex_lock(&pdata->scm_lock);
+
+	if (pdata->num_scm_regions >= Q6APM_MAX_SCM_REGIONS) {
+		mutex_unlock(&pdata->scm_lock);
+		return -ENOSPC;
+	}
+
+	ret = qcom_scm_assign_mem(addr, size, &src, dst, ARRAY_SIZE(dst));
+	if (ret) {
+		mutex_unlock(&pdata->scm_lock);
+		return ret;
+	}
+
+	r = &pdata->scm_regions[pdata->num_scm_regions++];
+	r->addr = addr;
+	r->size = size;
+	r->src_perms = src;
+	r->assigned = true;
+
+	mutex_unlock(&pdata->scm_lock);
+
+	return 0;
+}
+
+static void q6apm_dai_scm_unassign(struct q6apm_dai_data *pdata,
+				   phys_addr_t addr)
+{
+	struct qcom_scm_vmperm hlos = {
+		.vmid = QCOM_SCM_VMID_HLOS,
+		.perm = QCOM_SCM_PERM_RW,
+	};
+	int i;
+
+	mutex_lock(&pdata->scm_lock);
+
+	for (i = 0; i < pdata->num_scm_regions; i++) {
+		if (pdata->scm_regions[i].addr != addr ||
+		    !pdata->scm_regions[i].assigned)
+			continue;
+
+		if (qcom_scm_assign_mem(addr, pdata->scm_regions[i].size,
+					&pdata->scm_regions[i].src_perms,
+					&hlos, 1)) {
+			dev_err(pdata->dev, "SCM unassign %pa failed\n", &addr);
+			mutex_unlock(&pdata->scm_lock);
+			return;
+		}
+
+		pdata->scm_regions[i].assigned = false;
+		pdata->num_scm_regions--;
+		pdata->scm_regions[i] = pdata->scm_regions[pdata->num_scm_regions];
+		mutex_unlock(&pdata->scm_lock);
+		return;
+	}
+
+	mutex_unlock(&pdata->scm_lock);
+}
+
+static void q6apm_dai_scm_cleanup(void *data)
+{
+	struct q6apm_dai_data *pdata = data;
+	int i;
+
+	for (i = pdata->num_scm_regions - 1; i >= 0; i--) {
+		if (pdata->scm_regions[i].assigned)
+			q6apm_dai_scm_unassign(pdata,
+					       pdata->scm_regions[i].addr);
+	}
+}
+
+static void q6apm_dai_reserved_mem_release(void *data)
+{
+	of_reserved_mem_device_release(data);
+}
+
+static const struct snd_pcm_hardware q6apm_dai_hardware_capture = {
+	.info =                 (SNDRV_PCM_INFO_MMAP | SNDRV_PCM_INFO_BLOCK_TRANSFER |
+				 SNDRV_PCM_INFO_MMAP_VALID | SNDRV_PCM_INFO_INTERLEAVED |
+				 SNDRV_PCM_INFO_PAUSE |
+				 SNDRV_PCM_INFO_NO_REWINDS | SNDRV_PCM_INFO_SYNC_APPLPTR |
+				 SNDRV_PCM_INFO_BATCH),
+	.formats =              (SNDRV_PCM_FMTBIT_S16_LE | SNDRV_PCM_FMTBIT_S24_LE |
+				 SNDRV_PCM_FMTBIT_S32_LE),
+	.rates =                SNDRV_PCM_RATE_8000_48000,
+	.rate_min =             8000,
+	.rate_max =             48000,
+	.channels_min =         2,
+	.channels_max =         4,
+	.buffer_bytes_max =     CAPTURE_MAX_NUM_PERIODS * CAPTURE_MAX_PERIOD_SIZE,
+	.period_bytes_min =	CAPTURE_MIN_PERIOD_SIZE,
+	.period_bytes_max =     CAPTURE_MAX_PERIOD_SIZE,
+	.periods_min =          CAPTURE_MIN_NUM_PERIODS,
+	.periods_max =          CAPTURE_MAX_NUM_PERIODS,
+	.fifo_size =            0,
+};
+
+static const struct snd_pcm_hardware q6apm_dai_hardware_playback = {
+	.info =                 (SNDRV_PCM_INFO_MMAP | SNDRV_PCM_INFO_BLOCK_TRANSFER |
+				 SNDRV_PCM_INFO_MMAP_VALID | SNDRV_PCM_INFO_INTERLEAVED |
+				 SNDRV_PCM_INFO_PAUSE |
+				 SNDRV_PCM_INFO_NO_REWINDS | SNDRV_PCM_INFO_SYNC_APPLPTR |
+				 SNDRV_PCM_INFO_BATCH),
+	.formats =              (SNDRV_PCM_FMTBIT_S16_LE | SNDRV_PCM_FMTBIT_S24_LE |
+				 SNDRV_PCM_FMTBIT_S32_LE),
+	.rates =                SNDRV_PCM_RATE_8000_192000,
+	.rate_min =             8000,
+	.rate_max =             192000,
+	.channels_min =         2,
+	.channels_max =         8,
+	.buffer_bytes_max =     (PLAYBACK_MAX_NUM_PERIODS * PLAYBACK_MAX_PERIOD_SIZE),
+	.period_bytes_min =	PLAYBACK_MIN_PERIOD_SIZE,
+	.period_bytes_max =     PLAYBACK_MAX_PERIOD_SIZE,
+	.periods_min =          PLAYBACK_MIN_NUM_PERIODS,
+	.periods_max =          PLAYBACK_MAX_NUM_PERIODS,
+	.fifo_size =            0,
+};
+
+/* Do not wait for an ALSA stream lock from the ordered GPR receive worker:
+ * start/stop can wait for a response on that same worker.
+ */
+static void a14_mic_complete_work(struct work_struct *work)
+{
+	struct q6apm_dai_rtd *prtd =
+		container_of(work, struct q6apm_dai_rtd, mic_work);
+	struct snd_pcm_substream *substream = prtd->substream;
+	int count, ret;
+
+	snd_pcm_stream_lock(substream);
+	count = atomic_xchg(&prtd->mic_pending, 0);
+	ret = atomic_xchg(&prtd->mic_error, 0);
+	if (READ_ONCE(prtd->state) != Q6APM_STREAM_RUNNING)
+		goto out;
+	if (ret || count >= prtd->periods)
+		goto xrun;
+	if (count) {
+		snd_pcm_period_elapsed_under_stream_lock(substream);
+		while (count-- && READ_ONCE(prtd->state) == Q6APM_STREAM_RUNNING) {
+			ret = q6apm_read(prtd->graph);
+			if (ret < 0 && ret != -ESHUTDOWN)
+				goto xrun;
+			if (ret == -ESHUTDOWN)
+				break;
+		}
+	}
+	goto out;
+xrun:
+	WRITE_ONCE(prtd->state, Q6APM_STREAM_STOPPED);
+	if (snd_pcm_running(substream))
+		snd_pcm_stop(substream, SNDRV_PCM_STATE_XRUN);
+out:
+	snd_pcm_stream_unlock(substream);
+}
+
+static void a14_mic_drain_work(struct q6apm_dai_rtd *prtd)
+{
+	if (!prtd->mic_capture)
+		return;
+	cancel_work_sync(&prtd->mic_work);
+	atomic_set(&prtd->mic_pending, 0);
+	atomic_set(&prtd->mic_error, 0);
+}
+
+static void event_handler(uint32_t opcode, uint32_t token, void *payload, void *priv)
+{
+	struct q6apm_dai_rtd *prtd = priv;
+	struct snd_pcm_substream *substream = prtd->substream;
+	const struct data_cmd_rsp_wr_sh_mem_ep_data_buffer_done_v2 *wr = payload;
+	const struct data_cmd_rsp_rd_sh_mem_ep_data_buffer_done_v2 *rd = payload;
+	int ret;
+
+	if (READ_ONCE(prtd->state) != Q6APM_STREAM_RUNNING)
+		return;
+
+	switch (opcode) {
+	case APM_CLIENT_EVENT_WATERMARK_EVENT:
+		snd_pcm_period_elapsed(substream);
+		break;
+	case APM_CLIENT_EVENT_CMD_EOS_DONE:
+		WRITE_ONCE(prtd->state, Q6APM_STREAM_STOPPED);
+		break;
+	case APM_CLIENT_EVENT_DATA_WRITE_DONE:
+		if (wr->status)
+			goto xrun;
+		snd_pcm_period_elapsed(substream);
+		break;
+	case APM_CLIENT_EVENT_DATA_READ_DONE:
+		if (prtd->mic_capture) {
+			if (rd->status)
+				atomic_set(&prtd->mic_error, 1);
+			else
+				atomic_inc(&prtd->mic_pending);
+			schedule_work(&prtd->mic_work);
+			break;
+		}
+		if (rd->status)
+			goto xrun;
+		snd_pcm_period_elapsed(substream);
+		if (READ_ONCE(prtd->state) == Q6APM_STREAM_RUNNING) {
+			ret = q6apm_read(prtd->graph);
+			if (ret < 0 && ret != -ESHUTDOWN)
+				goto xrun;
+		}
+		break;
+	default:
+		break;
+	}
+	return;
+
+xrun:
+	WRITE_ONCE(prtd->state, Q6APM_STREAM_STOPPED);
+	snd_pcm_stop_xrun(substream);
+}
+
+/*
+ * A WRITE command consumes one ring fragment. Queue a short fragment only at
+ * drain, when userspace cannot append more data to that fragment.
+ */
+static int q6apm_compr_queue(struct q6apm_dai_rtd *prtd)
+{
+	u64 pending = prtd->bytes_received - prtd->bytes_sent;
+	u32 size = min_t(u64, pending, prtd->pcm_count);
+	int ret;
+
+	if (prtd->compr_error)
+		return prtd->compr_error;
+	if (prtd->state != Q6APM_STREAM_RUNNING ||
+	    prtd->bytes_sent != prtd->copied_total)
+		return 0;
+
+	if (size == prtd->pcm_count || (size && prtd->notify_on_drain)) {
+		dma_wmb();
+		ret = q6apm_write_async(prtd->graph, size, 0, 0, NO_TIMESTAMP);
+		if (ret < 0)
+			return ret;
+		prtd->bytes_sent += size;
+	} else if (prtd->notify_on_drain) {
+		ret = audioreach_shared_memory_send_eos(prtd->graph);
+		if (ret < 0)
+			return ret;
+	}
+
+	return 0;
+}
+
+static void event_handler_compr(uint32_t opcode, uint32_t token,
+				void *payload, void *priv)
+{
+	const struct data_cmd_rsp_wr_sh_mem_ep_data_buffer_done_v2 *done = payload;
+	struct q6apm_dai_rtd *prtd = priv;
+	u32 bytes = token >> APM_WRITE_TOKEN_LEN_SHIFT;
+	int ret;
+
+	guard(mutex)(&prtd->compr_lock);
+	if (prtd->state != Q6APM_STREAM_RUNNING)
+		return;
+
+	switch (opcode) {
+	case APM_CLIENT_EVENT_CMD_EOS_DONE:
+		if (prtd->notify_on_drain) {
+			prtd->notify_on_drain = false;
+			prtd->compr_finished = true;
+			prtd->state = Q6APM_STREAM_STOPPED;
+			snd_compr_drain_notify(prtd->cstream);
+		}
+		break;
+	case APM_CLIENT_EVENT_DATA_WRITE_DONE:
+		if (done->status || !bytes ||
+		    bytes != prtd->bytes_sent - prtd->copied_total) {
+			dev_err(prtd->graph->dev, "Compressed DSP write failed: status=%u bytes=%u\n",
+				done->status, bytes);
+			ret = -EIO;
+		} else {
+			prtd->copied_total += bytes;
+			ret = q6apm_compr_queue(prtd);
+		}
+		if (ret < 0) {
+			prtd->compr_error = ret;
+			if (prtd->notify_on_drain) {
+				prtd->notify_on_drain = false;
+				snd_compr_drain_notify(prtd->cstream);
+			}
+		}
+		snd_compr_fragment_elapsed(prtd->cstream);
+		break;
+	}
+}
+
+static bool a14_mic_capture(struct q6apm_dai_rtd *prtd,
+                            struct snd_pcm_substream *substream)
+{
+	return prtd->mic_capture;
+}
+
+static int a14_fe_graph_start(struct q6apm_dai_rtd *prtd)
+{
+	int ret;
+
+	if (prtd->graph_started)
+		return 0;
+	ret = q6apm_graph_start(prtd->graph);
+	if (!ret)
+		prtd->graph_started = true;
+	return ret;
+}
+
+static int a14_fe_graph_stop(struct q6apm_dai_rtd *prtd)
+{
+	int ret;
+
+	if (!prtd->graph_started)
+		return 0;
+	ret = q6apm_graph_stop(prtd->graph);
+	if (!ret)
+		prtd->graph_started = false;
+	return ret;
+}
+
+static int a14_mic_capture_start(struct q6apm_dai_rtd *prtd)
+{
+	unsigned int i;
+	int ret;
+
+	if (READ_ONCE(prtd->state) == Q6APM_STREAM_RUNNING)
+		return 0;
+	if (READ_ONCE(prtd->state) != Q6APM_STREAM_PREPARED)
+		return -EBADFD;
+	ret = a14_fe_graph_start(prtd);
+	if (ret)
+		return ret;
+	WRITE_ONCE(prtd->state, Q6APM_STREAM_RUNNING);
+	for (i = 0; i < prtd->periods; i++) {
+		ret = q6apm_read(prtd->graph);
+		if (ret < 0) {
+			/* The next prepare/close stops and drains the graph. */
+			WRITE_ONCE(prtd->state, Q6APM_STREAM_STOPPED);
+			return ret;
+		}
+	}
+	dev_info(prtd->graph->dev, "A14 mic: source started, queued %u read periods\n",
+		 prtd->periods);
+	return 0;
+}
+
+static int q6apm_dai_prepare(struct snd_soc_component *component,
+			     struct snd_pcm_substream *substream)
+{
+	struct snd_pcm_runtime *runtime = substream->runtime;
+	struct q6apm_dai_rtd *prtd = runtime->private_data;
+	struct audioreach_module_config cfg = {};
+	struct device *dev = component->dev;
+	struct q6apm_dai_data *pdata;
+	int ret;
+
+	pdata = snd_soc_component_get_drvdata(component);
+	if (!pdata)
+		return -EINVAL;
+
+	if (!prtd || !prtd->graph) {
+		dev_err(dev, "%s: private data null or audio client freed\n", __func__);
+		return -EINVAL;
+	}
+
+	cfg.direction = substream->stream;
+	cfg.sample_rate = runtime->rate;
+	cfg.num_channels = runtime->channels;
+	cfg.bit_width = prtd->bits_per_sample;
+	cfg.fmt = SND_AUDIOCODEC_PCM;
+	audioreach_set_default_channel_mapping(cfg.channel_map, runtime->channels);
+	if (!prtd->periods || !prtd->pcm_size ||
+	    prtd->pcm_size % prtd->periods ||
+	    prtd->periods != runtime->periods)
+		return -EINVAL;
+	if (READ_ONCE(prtd->state) != Q6APM_STREAM_IDLE) {
+		WRITE_ONCE(prtd->state, Q6APM_STREAM_STOPPED);
+		ret = a14_fe_graph_stop(prtd);
+		if (ret)
+			return ret;
+		a14_mic_drain_work(prtd);
+		q6apm_free_fragments(prtd->graph, substream->stream);
+		WRITE_ONCE(prtd->state, Q6APM_STREAM_IDLE);
+	}
+
+	prtd->last_pos_index = 0;
+	prtd->queue_ptr = 0;
+	prtd->pcm_count = snd_pcm_lib_period_bytes(substream);
+	if (q6apm_is_graph_in_push_pull_mode(prtd->graph)) {
+		if (prtd->pcm_size != prtd->push_pull_size) {
+			ret = q6apm_push_pull_config(prtd->graph, prtd->phys, prtd->pos_phys,
+						     prtd->pcm_size);
+			if (ret < 0) {
+				dev_err(dev, "Push/Pull config failed rc = %d\n", ret);
+				return ret;
+			}
+
+			ret = q6apm_register_watermark_event(prtd->graph,
+							     prtd->pcm_size / prtd->periods,
+							     prtd->periods);
+			if (ret < 0) {
+				dev_err(dev, "WaterMark event config failed rc = %d\n", ret);
+				return ret;
+			}
+			prtd->push_pull_size = prtd->pcm_size;
+		}
+	} else {
+		ret = q6apm_alloc_fragments(prtd->graph, substream->stream, prtd->phys,
+					(prtd->pcm_size / prtd->periods), prtd->periods);
+		if (ret < 0) {
+			dev_err(dev, "Audio Start: Buffer Allocation failed rc = %d\n",	ret);
+			return ret;
+		}
+
+	}
+
+	ret = q6apm_graph_media_format_pcm(prtd->graph, &cfg);
+	if (ret < 0) {
+		dev_err(dev, "%s: CMD Format block failed\n", __func__);
+		goto free_fragments;
+	}
+
+	/* rate and channels are sent to audio driver */
+	ret = q6apm_graph_media_format_shmem(prtd->graph, &cfg);
+	if (ret < 0) {
+		dev_err(dev, "Failed to set media format %d\n", ret);
+		goto free_fragments;
+	}
+
+	ret = q6apm_graph_prepare(prtd->graph);
+	if (ret) {
+		dev_err(dev, "Failed to prepare Graph %d\n", ret);
+		goto free_fragments;
+	}
+
+	if (a14_mic_capture(prtd, substream)) {
+		WRITE_ONCE(prtd->state, Q6APM_STREAM_PREPARED);
+		WRITE_ONCE(prtd->system_quiesced, false);
+		return 0;
+	}
+
+	ret = a14_fe_graph_start(prtd);
+	if (ret) {
+		dev_err(dev, "Failed to Start Graph %d\n", ret);
+		goto free_fragments;
+	}
+	/* A completion may arrive as soon as the first capture buffer is queued. */
+	WRITE_ONCE(prtd->state, Q6APM_STREAM_RUNNING);
+	if (!q6apm_is_graph_in_push_pull_mode(prtd->graph) &&
+	    substream->stream == SNDRV_PCM_STREAM_CAPTURE) {
+		unsigned int i;
+
+		for (i = 0; i < runtime->periods; i++) {
+			ret = q6apm_read(prtd->graph);
+			if (ret < 0) {
+				WRITE_ONCE(prtd->state, Q6APM_STREAM_STOPPED);
+				if (a14_fe_graph_stop(prtd))
+					return ret;
+				WRITE_ONCE(prtd->state, Q6APM_STREAM_IDLE);
+				goto free_fragments;
+			}
+		}
+	}
+	WRITE_ONCE(prtd->system_quiesced, false);
+	return 0;
+
+free_fragments:
+	q6apm_free_fragments(prtd->graph, substream->stream);
+	return ret;
+}
+
+static int q6apm_dai_ack(struct snd_soc_component *component, struct snd_pcm_substream *substream)
+{
+	struct snd_pcm_runtime *runtime = substream->runtime;
+	struct q6apm_dai_rtd *prtd = runtime->private_data;
+	snd_pcm_uframes_t appl, pending;
+	int ret;
+
+	if (READ_ONCE(prtd->system_quiesced))
+		return -ESTRPIPE;
+	if (q6apm_is_graph_in_push_pull_mode(prtd->graph) ||
+	    substream->stream != SNDRV_PCM_STREAM_PLAYBACK)
+		return 0;
+	appl = READ_ONCE(runtime->control->appl_ptr);
+	if (!runtime->period_size || !runtime->boundary ||
+	    appl >= runtime->boundary || prtd->queue_ptr >= runtime->boundary)
+		return -EINVAL;
+	pending = appl >= prtd->queue_ptr ? appl - prtd->queue_ptr :
+		  runtime->boundary - prtd->queue_ptr + appl;
+	if (pending > runtime->buffer_size)
+		return -EPIPE;
+
+	while (pending >= runtime->period_size) {
+		ret = q6apm_write_async(prtd->graph, prtd->pcm_count, 0, 0, NO_TIMESTAMP);
+		if (ret < 0) {
+			dev_err(component->dev, "Error queuing playback buffer %d\n", ret);
+			return ret;
+		}
+		prtd->queue_ptr += runtime->period_size;
+		if (prtd->queue_ptr >= runtime->boundary)
+			prtd->queue_ptr -= runtime->boundary;
+		pending -= runtime->period_size;
+	}
+	return 0;
+}
+
+static int q6apm_dai_trigger(struct snd_soc_component *component,
+			     struct snd_pcm_substream *substream, int cmd)
+{
+	struct snd_pcm_runtime *runtime = substream->runtime;
+	struct q6apm_dai_rtd *prtd = runtime->private_data;
+	int ret = 0;
+
+	switch (cmd) {
+	case SNDRV_PCM_TRIGGER_START:
+	case SNDRV_PCM_TRIGGER_RESUME:
+	case SNDRV_PCM_TRIGGER_PAUSE_RELEASE:
+		if (READ_ONCE(prtd->system_quiesced))
+			return -ESTRPIPE;
+		if (a14_mic_capture(prtd, substream))
+			ret = a14_mic_capture_start(prtd);
+		break;
+	case SNDRV_PCM_TRIGGER_STOP:
+		/* TODO support be handled via SoftPause Module */
+		WRITE_ONCE(prtd->state, Q6APM_STREAM_STOPPED);
+		prtd->queue_ptr = 0;
+		prtd->last_pos_index = 0;
+		break;
+	case SNDRV_PCM_TRIGGER_SUSPEND:
+		WRITE_ONCE(prtd->system_quiesced, true);
+		if (READ_ONCE(prtd->state) != Q6APM_STREAM_IDLE)
+			WRITE_ONCE(prtd->state, Q6APM_STREAM_STOPPED);
+		break;
+	case SNDRV_PCM_TRIGGER_PAUSE_PUSH:
+		break;
+	default:
+		ret = -EINVAL;
+		break;
+	}
+
+	return ret;
+}
+
+static int q6apm_dai_open(struct snd_soc_component *component,
+			  struct snd_pcm_substream *substream)
+{
+	struct snd_pcm_runtime *runtime = substream->runtime;
+	struct snd_soc_pcm_runtime *soc_prtd = snd_soc_substream_to_rtd(substream);
+	struct snd_soc_dai *cpu_dai = snd_soc_rtd_to_cpu(soc_prtd, 0);
+	struct device *dev = component->dev;
+	struct q6apm_dai_data *pdata;
+	struct q6apm_dai_rtd *prtd;
+	int graph_id, ret;
+
+	graph_id = cpu_dai->driver->id;
+
+	pdata = snd_soc_component_get_drvdata(component);
+	if (!pdata) {
+		dev_err(dev, "Drv data not found ..\n");
+		return -EINVAL;
+	}
+
+	prtd = kzalloc_obj(*prtd);
+	if (prtd == NULL)
+		return -ENOMEM;
+
+	spin_lock_init(&prtd->lock);
+	prtd->substream = substream;
+	INIT_WORK(&prtd->mic_work, a14_mic_complete_work);
+	prtd->graph = q6apm_graph_open(dev, event_handler, prtd, graph_id, substream->stream);
+	if (IS_ERR(prtd->graph)) {
+		dev_err(dev, "%s: Could not allocate memory\n", __func__);
+		ret = PTR_ERR(prtd->graph);
+		goto err;
+	}
+
+	prtd->mic_capture = substream->stream == SNDRV_PCM_STREAM_CAPTURE &&
+		prtd->graph->id == 3 &&
+		!q6apm_is_graph_in_push_pull_mode(prtd->graph);
+	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK)
+		runtime->hw = q6apm_dai_hardware_playback;
+	else if (substream->stream == SNDRV_PCM_STREAM_CAPTURE)
+		runtime->hw = q6apm_dai_hardware_capture;
+
+	/* Ensure that buffer size is a multiple of period size */
+	ret = snd_pcm_hw_constraint_integer(runtime, SNDRV_PCM_HW_PARAM_PERIODS);
+	if (ret < 0) {
+		dev_err(dev, "snd_pcm_hw_constraint_integer failed\n");
+		goto err;
+	}
+
+	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK) {
+		size_t buf_max = pdata->has_reserved_mem ? pdata->reserved_buf_size :
+							   BUFFER_BYTES_MAX;
+
+		ret = snd_pcm_hw_constraint_minmax(runtime, SNDRV_PCM_HW_PARAM_BUFFER_BYTES,
+						   BUFFER_BYTES_MIN, buf_max);
+		if (ret < 0) {
+			dev_err(dev, "constraint for buffer bytes min max ret = %d\n", ret);
+			goto err;
+		}
+	}
+
+	/* setup 10ms latency to accommodate DSP restrictions */
+	ret = snd_pcm_hw_constraint_step(runtime, 0, SNDRV_PCM_HW_PARAM_PERIOD_SIZE, 480);
+	if (ret < 0) {
+		dev_err(dev, "constraint for period bytes step ret = %d\n", ret);
+		goto err;
+	}
+
+	ret = snd_pcm_hw_constraint_step(runtime, 0, SNDRV_PCM_HW_PARAM_BUFFER_SIZE, 480);
+	if (ret < 0) {
+		dev_err(dev, "constraint for buffer bytes step ret = %d\n", ret);
+		goto err;
+	}
+
+	runtime->private_data = prtd;
+	runtime->dma_bytes = pdata->has_reserved_mem ? pdata->reserved_buf_size :
+						       BUFFER_BYTES_MAX;
+	if (pdata->sid < 0)
+		prtd->phys = substream->dma_buffer.addr;
+	else
+		prtd->phys = substream->dma_buffer.addr | (pdata->sid << 32);
+
+	if (q6apm_is_graph_in_push_pull_mode(prtd->graph)) {
+		size_t buf_max = pdata->has_reserved_mem ? pdata->reserved_buf_size :
+							   BUFFER_BYTES_MAX;
+		void *pos_buffer;
+
+		prtd->pos_phys = prtd->phys + buf_max;
+		pos_buffer = (void *)(substream->dma_buffer.area + buf_max);
+		prtd->pos_buffer = (struct sh_mem_pull_push_mode_position_buffer *)(pos_buffer);
+	}
+
+	return 0;
+err:
+	kfree(prtd);
+
+	return ret;
+}
+
+int a14_fe_system_quiesce(struct snd_pcm_substream *substream)
+{
+	struct snd_pcm_runtime *runtime = substream->runtime;
+	struct q6apm_dai_rtd *prtd;
+	int ret;
+
+	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
+	struct snd_soc_component *component;
+
+	if (!runtime)
+		return 0;
+	component = snd_soc_rtdcom_lookup(rtd, DRV_NAME);
+	if (!component || component->driver->open != q6apm_dai_open)
+		return -ENODEV;
+	prtd = runtime->private_data;
+	if (!prtd || !prtd->graph)
+		return -EUCLEAN;
+
+	/* The caller owns open_mutex. Do not wait for GPR under the PCM lock. */
+	snd_pcm_stream_lock(substream);
+	if (snd_pcm_running(substream)) {
+		snd_pcm_stream_unlock(substream);
+		return -EBUSY;
+	}
+	WRITE_ONCE(prtd->system_quiesced, true);
+	if (READ_ONCE(prtd->state) != Q6APM_STREAM_IDLE)
+		WRITE_ONCE(prtd->state, Q6APM_STREAM_STOPPED);
+	snd_pcm_stream_unlock(substream);
+
+	a14_mic_drain_work(prtd);
+	ret = a14_fe_graph_stop(prtd);
+	if (!ret)
+		a14_mic_drain_work(prtd);
+	return ret;
+}
+
+static int q6apm_dai_close(struct snd_soc_component *component,
+			   struct snd_pcm_substream *substream)
+{
+	struct snd_pcm_runtime *runtime = substream->runtime;
+	struct q6apm_dai_rtd *prtd = runtime->private_data;
+
+	WRITE_ONCE(prtd->state, Q6APM_STREAM_STOPPED);
+	a14_fe_graph_stop(prtd);
+
+	/* Stop capture work before graph free, then drain any late callback. */
+	a14_mic_drain_work(prtd);
+	/* The graph close drains the receive port before freeing its rings. */
+	q6apm_graph_close(prtd->graph);
+	a14_mic_drain_work(prtd);
+	prtd->graph = NULL;
+	kfree(prtd);
+	runtime->private_data = NULL;
+
+	return 0;
+}
+
+static snd_pcm_uframes_t q6apm_dai_pointer(struct snd_soc_component *component,
+					   struct snd_pcm_substream *substream)
+{
+	struct snd_pcm_runtime *runtime = substream->runtime;
+	struct q6apm_dai_rtd *prtd = runtime->private_data;
+	snd_pcm_uframes_t ptr;
+
+	if (q6apm_is_graph_in_push_pull_mode(prtd->graph)) {
+		int retries = 10;
+		uint32_t index, fc1, fc2;
+
+		/* index is valid if frame_counter does not change while reading. */
+		do {
+			fc1 = READ_ONCE(prtd->pos_buffer->frame_counter);
+			index = READ_ONCE(prtd->pos_buffer->index);
+			fc2 = READ_ONCE(prtd->pos_buffer->frame_counter);
+		} while (fc1 != fc2 && --retries);
+
+		if (fc1 != fc2)
+			index = prtd->last_pos_index;
+		else
+			prtd->last_pos_index = index;
+
+		ptr = bytes_to_frames(runtime, index);
+		return ptr;
+	}
+	/*
+	 * The hw pointer counts the period buffers the DSP has returned in
+	 * this lap, 1..periods. A full lap is the start of the ring again:
+	 * report 0 rather than one frame less, so that the position of a
+	 * drained buffer reaches appl_ptr and ALSA sees the underrun.
+	 */
+	ptr = q6apm_get_hw_pointer(prtd->graph, substream->stream) % runtime->periods;
+
+	return ptr * runtime->period_size;
+}
+
+static int q6apm_dai_hw_params(struct snd_soc_component *component,
+			       struct snd_pcm_substream *substream,
+			       struct snd_pcm_hw_params *params)
+{
+	struct snd_pcm_runtime *runtime = substream->runtime;
+	struct q6apm_dai_rtd *prtd = runtime->private_data;
+
+	prtd->pcm_size = params_buffer_bytes(params);
+	prtd->periods = params_periods(params);
+
+	switch (params_format(params)) {
+	case SNDRV_PCM_FORMAT_S16_LE:
+		prtd->bits_per_sample = 16;
+		break;
+	case SNDRV_PCM_FORMAT_S24_LE:
+		prtd->bits_per_sample = 24;
+		break;
+	case SNDRV_PCM_FORMAT_S32_LE:
+		prtd->bits_per_sample = 32;
+		break;
+	default:
+		return -EINVAL;
+	}
+
+	return 0;
+}
+
+static int q6apm_dai_memory_map(struct snd_soc_component *component,
+				struct snd_pcm_substream *substream,
+				int graph_id, bool is_push_pull)
+{
+	struct q6apm_dai_data *pdata;
+	struct device *dev = component->dev;
+	size_t buf_max;
+	phys_addr_t phys;
+	int ret;
+
+	pdata = snd_soc_component_get_drvdata(component);
+	if (!pdata) {
+		dev_err(component->dev, "Drv data not found ..\n");
+		return -EINVAL;
+	}
+
+	buf_max = pdata->has_reserved_mem ? pdata->reserved_buf_size :
+					    BUFFER_BYTES_MAX;
+
+	if (pdata->sid < 0)
+		phys = substream->dma_buffer.addr;
+	else
+		phys = substream->dma_buffer.addr | (pdata->sid << 32);
+
+	ret = q6apm_map_memory_fixed_region(dev, graph_id, phys, buf_max);
+	if (ret < 0)
+		dev_err(dev, "Audio Start: Buffer Allocation failed rc = %d\n",	ret);
+
+	if (is_push_pull) {
+		if (pdata->sid < 0)
+			phys = substream->dma_buffer.addr + buf_max;
+		else
+			phys = (substream->dma_buffer.addr + buf_max) | (pdata->sid << 32);
+
+		ret = q6apm_map_pos_buffer(dev, graph_id, phys, POS_BUFFER_BYTES);
+		if (ret < 0)
+			dev_err(dev, "Audio Start: Buffer Allocation failed rc = %d\n",	ret);
+	} else {
+
+	}
+
+	return ret;
+}
+
+static int q6apm_dai_pcm_new(struct snd_soc_component *component, struct snd_soc_pcm_runtime *rtd)
+{
+	struct snd_soc_dai *cpu_dai = snd_soc_rtd_to_cpu(rtd, 0);
+	struct q6apm_dai_data *pdata;
+	struct snd_pcm *pcm = rtd->pcm;
+	int size = BUFFER_BYTES_MAX + PAGE_SIZE;
+	int graph_id, ret;
+	bool is_push_pull;
+	struct snd_pcm_substream *substream = NULL;
+
+	pdata = snd_soc_component_get_drvdata(component);
+	if (!pdata)
+		return -EINVAL;
+
+	if (pdata->has_reserved_mem)
+		size = pdata->reserved_buf_size + PAGE_SIZE;
+
+	graph_id = cpu_dai->driver->id;
+
+	if (pcm->streams[SNDRV_PCM_STREAM_PLAYBACK].substream)
+		substream = pcm->streams[SNDRV_PCM_STREAM_PLAYBACK].substream;
+	else  if (pcm->streams[SNDRV_PCM_STREAM_CAPTURE].substream)
+		substream = pcm->streams[SNDRV_PCM_STREAM_CAPTURE].substream;
+
+
+	if (substream) {
+		is_push_pull = q6apm_is_graph_in_push_pull_mode_from_id(component->dev,
+									graph_id,
+									substream->stream);
+		if (is_push_pull)
+			size += POS_BUFFER_BYTES;
+
+		ret = snd_pcm_set_fixed_buffer_all(pcm, SNDRV_DMA_TYPE_DEV, component->dev, size);
+		if (ret)
+			return ret;
+
+		if (pdata->use_scm_assign && !pdata->has_reserved_mem) {
+			ret = q6apm_dai_scm_assign(pdata,
+						   substream->dma_buffer.addr,
+						   ALIGN(size, PAGE_SIZE));
+			if (ret) {
+				dev_err(component->dev,
+					"SCM assign buffer failed: %d\n", ret);
+				return ret;
+			}
+		}
+
+		ret = q6apm_dai_memory_map(component, substream, graph_id, is_push_pull);
+		if (ret) {
+			if (pdata->use_scm_assign && !pdata->has_reserved_mem)
+				q6apm_dai_scm_unassign(pdata,
+						       substream->dma_buffer.addr);
+			return ret;
+		}
+	}
+
+	return 0;
+}
+
+static void q6apm_dai_memory_unmap(struct snd_soc_component *component,
+				   struct snd_pcm_substream *substream)
+{
+	struct snd_soc_pcm_runtime *soc_prtd;
+	struct snd_soc_dai *cpu_dai;
+	int graph_id;
+
+	soc_prtd = snd_soc_substream_to_rtd(substream);
+	if (!soc_prtd)
+		return;
+
+	cpu_dai = snd_soc_rtd_to_cpu(soc_prtd, 0);
+	if (!cpu_dai)
+		return;
+
+	graph_id = cpu_dai->driver->id;
+	q6apm_unmap_memory_fixed_region(component->dev, graph_id);
+
+	if (q6apm_is_graph_in_push_pull_mode_from_id(component->dev, graph_id, substream->stream))
+		q6apm_unmap_pos_buffer(component->dev, graph_id);
+}
+
+static void q6apm_dai_pcm_free(struct snd_soc_component *component, struct snd_pcm *pcm)
+{
+	struct q6apm_dai_data *pdata;
+	struct snd_pcm_substream *substream;
+
+	pdata = snd_soc_component_get_drvdata(component);
+
+	substream = pcm->streams[SNDRV_PCM_STREAM_CAPTURE].substream;
+	if (substream) {
+		q6apm_dai_memory_unmap(component, substream);
+		if (pdata && pdata->use_scm_assign && !pdata->has_reserved_mem)
+			q6apm_dai_scm_unassign(pdata,
+					       substream->dma_buffer.addr);
+	}
+
+	substream = pcm->streams[SNDRV_PCM_STREAM_PLAYBACK].substream;
+	if (substream) {
+		q6apm_dai_memory_unmap(component, substream);
+		if (pdata && pdata->use_scm_assign && !pdata->has_reserved_mem)
+			q6apm_dai_scm_unassign(pdata,
+					       substream->dma_buffer.addr);
+	}
+}
+
+static int q6apm_dai_compr_open(struct snd_soc_component *component,
+				struct snd_compr_stream *stream)
+{
+	struct snd_soc_pcm_runtime *rtd = stream->private_data;
+	struct snd_soc_dai *cpu = snd_soc_rtd_to_cpu(rtd, 0);
+	struct q6apm_dai_data *pdata = snd_soc_component_get_drvdata(component);
+	struct device *dev = component->dev;
+	struct q6apm_dai_rtd *prtd;
+	int ret;
+
+	if (!pdata || pdata->sid < 0 || stream->direction != SND_COMPRESS_PLAYBACK)
+		return -EINVAL;
+
+	prtd = kzalloc_obj(*prtd);
+	if (!prtd)
+		return -ENOMEM;
+
+	mutex_init(&prtd->compr_lock);
+	prtd->cstream = stream;
+	prtd->graph = q6apm_graph_open(dev, event_handler_compr, prtd,
+				      cpu->driver->id, SNDRV_PCM_STREAM_PLAYBACK);
+	if (IS_ERR(prtd->graph)) {
+		ret = PTR_ERR(prtd->graph);
+		goto free_stream;
+	}
+
+	ret = q6apm_enable_compress_module(dev, prtd->graph, true);
+	if (ret)
+		goto close_graph;
+	ret = snd_dma_alloc_pages(SNDRV_DMA_TYPE_DEV, dev,
+				  COMPR_PLAYBACK_MAX_FRAGMENT_SIZE * COMPR_PLAYBACK_MAX_NUM_FRAGMENTS,
+				  &prtd->dma_buffer);
+	if (ret)
+		goto close_graph;
+
+	prtd->phys = prtd->dma_buffer.addr | ((u64)pdata->sid << 32);
+	ret = q6apm_map_memory_fixed_region(dev, prtd->graph->id, prtd->phys,
+					   prtd->dma_buffer.bytes);
+	if (ret)
+		goto free_dma;
+
+	stream->runtime->private_data = prtd;
+	snd_compr_set_runtime_buffer(stream, &prtd->dma_buffer);
+	return 0;
+
+free_dma:
+	snd_dma_free_pages(&prtd->dma_buffer);
+close_graph:
+	q6apm_graph_close(prtd->graph);
+free_stream:
+	kfree(prtd);
+	return ret;
+}
+
+static int q6apm_dai_compr_free(struct snd_soc_component *component,
+				struct snd_compr_stream *stream)
+{
+	struct q6apm_dai_rtd *prtd = stream->runtime->private_data;
+
+	if (!prtd)
+		return 0;
+
+	scoped_guard(mutex, &prtd->compr_lock)
+		prtd->state = Q6APM_STREAM_STOPPED;
+
+	a14_fe_graph_stop(prtd);
+	q6apm_free_fragments(prtd->graph, SNDRV_PCM_STREAM_PLAYBACK);
+	q6apm_unmap_memory_fixed_region(component->dev, prtd->graph->id);
+	q6apm_graph_close(prtd->graph);
+	snd_compr_set_runtime_buffer(stream, NULL);
+	snd_dma_free_pages(&prtd->dma_buffer);
+	stream->runtime->private_data = NULL;
+	kfree(prtd);
+
+	return 0;
+}
+
+static int q6apm_dai_compr_get_caps(struct snd_soc_component *component,
+				    struct snd_compr_stream *stream,
+				    struct snd_compr_caps *caps)
+{
+	caps->direction = SND_COMPRESS_PLAYBACK;
+	caps->min_fragment_size = COMPR_PLAYBACK_MIN_FRAGMENT_SIZE;
+	caps->max_fragment_size = COMPR_PLAYBACK_MAX_FRAGMENT_SIZE;
+	caps->min_fragments = COMPR_PLAYBACK_MIN_NUM_FRAGMENTS;
+	caps->max_fragments = COMPR_PLAYBACK_MAX_NUM_FRAGMENTS;
+	caps->num_codecs = 1;
+	caps->codecs[0] = SND_AUDIOCODEC_MP3;
+	return 0;
+}
+
+static int q6apm_dai_compr_get_codec_caps(struct snd_soc_component *component,
+					  struct snd_compr_stream *stream,
+					  struct snd_compr_codec_caps *codec)
+{
+	if (codec->codec != SND_AUDIOCODEC_MP3)
+		return -EINVAL;
+	*codec = q6apm_compr_caps;
+	return 0;
+}
+
+static int q6apm_dai_compr_pointer(struct snd_soc_component *component,
+				   struct snd_compr_stream *stream,
+				   struct snd_compr_tstamp64 *tstamp)
+{
+	struct q6apm_dai_rtd *prtd = stream->runtime->private_data;
+
+	guard(mutex)(&prtd->compr_lock);
+	if (prtd->compr_error)
+		return prtd->compr_error;
+	tstamp->copied_total = prtd->copied_total;
+	tstamp->sampling_rate = 48000;
+	if (prtd->pcm_size)
+		tstamp->byte_offset = prtd->copied_total % prtd->pcm_size;
+	return 0;
+}
+
+static int q6apm_dai_compr_set_params(struct snd_soc_component *component,
+				      struct snd_compr_stream *stream,
+				      struct snd_compr_params *params)
+{
+	struct snd_compr_runtime *runtime = stream->runtime;
+	struct q6apm_dai_rtd *prtd = runtime->private_data;
+	struct snd_codec *codec = &params->codec;
+	struct audioreach_module_config cfg = {
+		.direction = SNDRV_PCM_STREAM_PLAYBACK,
+		.sample_rate = 48000,
+		.num_channels = 2,
+		.bit_width = 16,
+		.bits_per_sample = 16,
+		.fmt = SND_AUDIOCODEC_MP3,
+	};
+	unsigned int fragment = runtime->fragment_size;
+	unsigned int periods = runtime->fragments;
+	int ret;
+
+	if (codec->id != SND_AUDIOCODEC_MP3 ||
+	    codec->sample_rate != cfg.sample_rate || codec->ch_in != 2 ||
+	    codec->ch_out != 2 || fragment < COMPR_PLAYBACK_MIN_FRAGMENT_SIZE ||
+	    fragment > COMPR_PLAYBACK_MAX_FRAGMENT_SIZE || !IS_ALIGNED(fragment, 32) ||
+	    periods < COMPR_PLAYBACK_MIN_NUM_FRAGMENTS ||
+	    periods > COMPR_PLAYBACK_MAX_NUM_FRAGMENTS || params->no_wake_mode)
+		return -EINVAL;
+
+	cfg.codec = *codec;
+	audioreach_set_default_channel_mapping(cfg.channel_map, cfg.num_channels);
+	ret = q6apm_set_real_module_id(component->dev, prtd->graph, codec->id);
+	if (ret)
+		return dev_err_probe(component->dev, ret, "AudioReach MP3 decoder selection failed\n");
+	ret = q6apm_graph_media_format_shmem(prtd->graph, &cfg);
+	if (ret)
+		return ret;
+	ret = q6apm_graph_media_format_pcm(prtd->graph, &cfg);
+	if (ret)
+		return ret;
+
+	ret = q6apm_alloc_fragments(prtd->graph, SNDRV_PCM_STREAM_PLAYBACK,
+				    prtd->phys, fragment, periods);
+	if (ret)
+		return ret;
+	ret = q6apm_graph_prepare(prtd->graph);
+	if (ret) {
+		q6apm_free_fragments(prtd->graph, SNDRV_PCM_STREAM_PLAYBACK);
+		return ret;
+	}
+	prtd->periods = periods;
+	prtd->pcm_count = fragment;
+	prtd->pcm_size = fragment * periods;
+	prtd->codec = *codec;
+	return 0;
+}
+
+static int q6apm_dai_compr_trigger(struct snd_soc_component *component,
+				    struct snd_compr_stream *stream, int cmd)
+{
+	struct q6apm_dai_rtd *prtd = stream->runtime->private_data;
+	int ret;
+
+	switch (cmd) {
+	case SNDRV_PCM_TRIGGER_START:
+		if (prtd->compr_finished)
+			return -EPIPE;
+		ret = a14_fe_graph_start(prtd);
+		if (ret)
+			return ret;
+
+		scoped_guard(mutex, &prtd->compr_lock) {
+			prtd->state = Q6APM_STREAM_RUNNING;
+			ret = q6apm_compr_queue(prtd);
+			if (ret)
+				prtd->state = Q6APM_STREAM_STOPPED;
+		}
+		if (ret)
+			a14_fe_graph_stop(prtd);
+		return ret;
+	case SNDRV_PCM_TRIGGER_STOP:
+	case SNDRV_PCM_TRIGGER_SUSPEND:
+		scoped_guard(mutex, &prtd->compr_lock) {
+			prtd->state = Q6APM_STREAM_STOPPED;
+			prtd->notify_on_drain = false;
+		}
+		ret = a14_fe_graph_stop(prtd);
+		if (ret)
+			return ret;
+		ret = q6apm_graph_flush(prtd->graph);
+		if (ret)
+			return ret;
+		/* Reset the DSP fragment cursor and host counters for a new start. */
+		ret = q6apm_alloc_fragments(prtd->graph, SNDRV_PCM_STREAM_PLAYBACK,
+					    prtd->phys, prtd->pcm_count, prtd->periods);
+		if (ret)
+			return ret;
+		scoped_guard(mutex, &prtd->compr_lock) {
+			prtd->bytes_received = 0;
+			prtd->bytes_sent = 0;
+			prtd->copied_total = 0;
+			prtd->compr_error = 0;
+			prtd->compr_finished = false;
+		}
+		return q6apm_graph_prepare(prtd->graph);
+	case SND_COMPR_TRIGGER_DRAIN:
+		scoped_guard(mutex, &prtd->compr_lock) {
+			if (prtd->state != Q6APM_STREAM_RUNNING)
+				return -EBADFD;
+			prtd->notify_on_drain = true;
+			ret = q6apm_compr_queue(prtd);
+			if (ret)
+				prtd->notify_on_drain = false;
+		}
+		return ret;
+	default:
+		return -EOPNOTSUPP;
+	}
+}
+
+int a14_fe_compr_system_quiesce(struct snd_compr_stream *stream)
+{
+	struct snd_soc_pcm_runtime *rtd = stream->private_data;
+	struct snd_soc_component *component = snd_soc_rtdcom_lookup(rtd, DRV_NAME);
+	struct q6apm_dai_rtd *prtd;
+
+	if (!component || !component->driver->compress_ops ||
+	    component->driver->compress_ops->open != q6apm_dai_compr_open)
+		return -ENODEV;
+	prtd = stream->runtime->private_data;
+	if (!prtd || !prtd->graph)
+		return -EUCLEAN;
+	/* A failed START may leave a graph reference with ALSA still PREPARED. */
+	if (prtd->graph_started)
+		return -EBUSY;
+	return 0;
+}
+
+static int q6apm_compr_copy(struct snd_soc_component *component,
+			    struct snd_compr_stream *stream, char __user *buf,
+			    size_t count)
+{
+	struct q6apm_dai_rtd *prtd = stream->runtime->private_data;
+	size_t offset, head;
+	int ret;
+
+	if (!count)
+		return 0;
+	guard(mutex)(&prtd->compr_lock);
+	if (prtd->compr_error)
+		return prtd->compr_error;
+	if (!prtd->pcm_size || count > prtd->pcm_size ||
+	    count + prtd->bytes_received - prtd->copied_total > prtd->pcm_size)
+		return -EINVAL;
+
+	offset = prtd->bytes_received % prtd->pcm_size;
+	head = min_t(size_t, count, prtd->pcm_size - offset);
+	if (copy_from_user(prtd->dma_buffer.area + offset, buf, head) ||
+	    (head < count && copy_from_user(prtd->dma_buffer.area, buf + head, count - head)))
+		return -EFAULT;
+
+	prtd->bytes_received += count;
+	ret = q6apm_compr_queue(prtd);
+	if (ret) {
+		prtd->bytes_received -= count;
+		prtd->compr_error = ret;
+		return ret;
+	}
+	return count;
+}
+
+static const struct snd_compress_ops q6apm_dai_compress_ops = {
+	.open		= q6apm_dai_compr_open,
+	.free		= q6apm_dai_compr_free,
+	.get_caps	= q6apm_dai_compr_get_caps,
+	.get_codec_caps	= q6apm_dai_compr_get_codec_caps,
+	.pointer	= q6apm_dai_compr_pointer,
+	.trigger	= q6apm_dai_compr_trigger,
+	.set_params	= q6apm_dai_compr_set_params,
+	.copy		= q6apm_compr_copy,
+};
+
+static int q6apm_dai_component_probe(struct snd_soc_component *component)
+{
+	return audioreach_add_sp_telemetry_controls(component);
+}
+
+static const struct snd_soc_component_driver q6apm_fe_dai_component = {
+	.name		= DRV_NAME,
+	.probe		= q6apm_dai_component_probe,
+	.open		= q6apm_dai_open,
+	.close		= q6apm_dai_close,
+	.prepare	= q6apm_dai_prepare,
+	.pcm_new	= q6apm_dai_pcm_new,
+	.pcm_free	= q6apm_dai_pcm_free,
+	.hw_params	= q6apm_dai_hw_params,
+	.pointer	= q6apm_dai_pointer,
+	.trigger	= q6apm_dai_trigger,
+	.ack		= q6apm_dai_ack,
+	.compress_ops	= &q6apm_dai_compress_ops,
+	.use_dai_pcm_id = true,
+	.remove_order   = SND_SOC_COMP_ORDER_EARLY,
+};
+
+static int q6apm_dai_probe(struct platform_device *pdev)
+{
+	struct device *dev = &pdev->dev;
+	struct device_node *node = dev->of_node;
+	struct q6apm *apm = dev_get_drvdata(dev->parent);
+	struct q6apm_dai_data *pdata;
+	int rc;
+
+	pdata = devm_kzalloc(dev, sizeof(*pdata), GFP_KERNEL);
+	if (!pdata)
+		return -ENOMEM;
+
+	pdata->dev = dev;
+	mutex_init(&pdata->scm_lock);
+
+	rc = a14_acpi_audio_dma_validate(dev);
+	if (rc)
+		return dev_err_probe(dev, rc, "ADCM IORT DMA configuration failed\n");
+	pdata->sid = 1;
+
+	if (apm && apm->gdev &&
+	    apm->gdev->domain_id == GPR_DOMAIN_ID_MODEM) {
+		if (!qcom_scm_is_available())
+			return -EPROBE_DEFER;
+
+		if (pdata->sid >= 0) {
+			dev_err(dev,
+				"iommus and mDSP SCM path are mutually exclusive\n");
+			return -EINVAL;
+		}
+
+		pdata->use_scm_assign = true;
+
+		rc = devm_add_action_or_reset(dev, q6apm_dai_scm_cleanup,
+					      pdata);
+		if (rc)
+			return rc;
+	}
+
+	if (pdata->use_scm_assign) {
+		int mem_count;
+
+		mem_count = of_count_phandle_with_args(node, "memory-region",
+						       NULL);
+		if (mem_count >= 1) {
+			struct device_node *mem_node;
+			struct reserved_mem *rmem;
+
+			mem_node = of_parse_phandle(node, "memory-region", 0);
+			rmem = of_reserved_mem_lookup(mem_node);
+			of_node_put(mem_node);
+			if (!rmem) {
+				dev_err(dev,
+					"memory-region[0]: lookup failed\n");
+				return -ENODEV;
+			}
+
+			rc = q6apm_dai_scm_assign(pdata, rmem->base,
+						  ALIGN(rmem->size, PAGE_SIZE));
+			if (rc) {
+				dev_err(dev,
+					"SCM assign memory-region[0] failed: %d\n",
+					rc);
+				return rc;
+			}
+		}
+
+		if (mem_count >= 2) {
+			struct device_node *mem_node;
+			struct reserved_mem *rmem;
+			size_t per_stream;
+
+			mem_node = of_parse_phandle(node, "memory-region", 1);
+			rmem = of_reserved_mem_lookup(mem_node);
+			of_node_put(mem_node);
+			if (!rmem) {
+				dev_err(dev,
+					"memory-region[1]: lookup failed\n");
+				return -ENODEV;
+			}
+
+			per_stream = rmem->size / Q6APM_POOL_MAX_STREAMS;
+			if (per_stream <= POS_BUFFER_BYTES + PAGE_SIZE) {
+				dev_err(dev,
+					"reserved-memory pool too small: %pa bytes\n",
+					&rmem->size);
+				return -EINVAL;
+			}
+
+			/*
+			 * Assign the whole pool to the consumer VMIDs once here,
+			 * instead of per-stream in pcm_new()/compr_open(). Each
+			 * qcom_scm_assign_mem() call consumes an entry in a small
+			 * fixed-size TZ memory-protection table shared platform-wide;
+			 * assigning per-stream-slice (up to Q6APM_POOL_MAX_STREAMS
+			 * times) exhausts that table and hangs the SMC call.
+			 */
+			rc = q6apm_dai_scm_assign(pdata, rmem->base,
+						  ALIGN(rmem->size, PAGE_SIZE));
+			if (rc) {
+				dev_err(dev,
+					"SCM assign memory-region[1] failed: %d\n",
+					rc);
+				return rc;
+			}
+
+			rc = of_reserved_mem_device_init_by_idx(dev, node, 1);
+			if (rc) {
+				dev_err(dev,
+					"reserved-memory pool init failed: %d\n",
+					rc);
+				return rc;
+			}
+
+			rc = devm_add_action_or_reset(dev,
+						      q6apm_dai_reserved_mem_release,
+						      dev);
+			if (rc)
+				return rc;
+
+			pdata->reserved_buf_size =
+				min_t(size_t,
+				      per_stream - POS_BUFFER_BYTES - PAGE_SIZE,
+				      BUFFER_BYTES_MAX);
+			pdata->has_reserved_mem = true;
+		}
+	}
+
+	dev_set_drvdata(dev, pdata);
+
+	return devm_snd_soc_register_component(dev, &q6apm_fe_dai_component, NULL, 0);
+}
+
+#ifdef CONFIG_OF
+static const struct of_device_id q6apm_dai_device_id[] = {
+	{ .compatible = "qcom,q6apm-dais" },
+	{},
+};
+#endif
+
+static struct platform_driver q6apm_dai_platform_driver = {
+	.driver = {
+		.name = "a14-q6apm-dai",
+
+	},
+	.probe = q6apm_dai_probe,
+};
+int a14_register_fe(void) { return platform_driver_register(&q6apm_dai_platform_driver); }
+void a14_unregister_fe(void) { platform_driver_unregister(&q6apm_dai_platform_driver); }
+
+MODULE_DESCRIPTION("Q6APM dai driver");
+MODULE_LICENSE("GPL");

@@ -1,0 +1,413 @@
+{
+  "format": "recovered Native1 source overlay + include fix",
+  "scope": "source-only archival overlay, not a complete integrated kernel or buildable release",
+  "source_archives": {
+    "native-source-overlay.tar.gz": "f52e8b3423c639e07e164cdf409117cac123a64e8608c62c5af4567964037770",
+    "native-include-fix.tar.gz": "33964c88a38314dd500be7c2043c52464d903a162ced9745d6c8aaee754da324"
+  },
+  "excluded_license_review": [
+    "sound/soc/qcom/qdsp6/oem_payload.h"
+  ],
+  "members": [
+    {
+      "path": "drivers/clk/qcom/tcsrcc-x1e80100.c",
+      "sha256": "35ad98262aaf84c8edc1311cfefdc087b089cc9d7b748ebb1d654d1ad129de7d",
+      "bytes": 6460
+    },
+    {
+      "path": "drivers/hid/asus-a14-mic-led.inc",
+      "sha256": "b6ccabc24fd95ff985651b762322eee05f3c6902a7deda00ba9eb5fc79f0be3c",
+      "bytes": 3224
+    },
+    {
+      "path": "drivers/hid/hid-asus.c",
+      "sha256": "94ed7c2993384abc727a6cc420693d7c7d240438cd570a88e0b0f04dbe4bdf11",
+      "bytes": 73372
+    },
+    {
+      "path": "drivers/hid/hid-ids.h",
+      "sha256": "48c1eebddf28166a4d5128d1e0ca0a63df77e0ba63f0b973e38ba4b4b420d120",
+      "bytes": 66742
+    },
+    {
+      "path": "drivers/misc/Makefile",
+      "sha256": "ca97bdd024bcb59ca190149657f64997507a1afb074030428930504b7cb56b29",
+      "bytes": 2933
+    },
+    {
+      "path": "drivers/misc/fastrpc.c",
+      "sha256": "18b6774a3e5f2796c3c308216b66b49dfc2ac175e8a3c2a6ff37c97713c8081d",
+      "bytes": 77683
+    },
+    {
+      "path": "drivers/power/supply/qcom_battmgr.c",
+      "sha256": "bf9ff77b0b912f76b724a6947aa8f7506b2e5a05df8fb78af2515a2632f20df8",
+      "bytes": 77062
+    },
+    {
+      "path": "drivers/regulator/qcom-rpmh-regulator.c",
+      "sha256": "430af7d7733a205fd52a2bf4938e5a3005d321c9819286864103f3754e893cb3",
+      "bytes": 98235
+    },
+    {
+      "path": "drivers/remoteproc/a14_proxy_gate.h",
+      "sha256": "fbbf87cc064c1660ebbfdf403828b63fa8d1c94d1392ecf45bf2d90e377bd877",
+      "bytes": 1739
+    },
+    {
+      "path": "drivers/remoteproc/a14_smp2p_state.h",
+      "sha256": "163078ea94488065392f5aace3836ab6be9a67fb856ffe8f32e8ab2ae079b012",
+      "bytes": 3695
+    },
+    {
+      "path": "drivers/remoteproc/x1e-acpi-adsp-boards.c",
+      "sha256": "00b98ace296513fe8ef2ee944b17a61bdb5dd55b3f7fa5ce10b1acdd8029a5a0",
+      "bytes": 992
+    },
+    {
+      "path": "drivers/remoteproc/x1e-acpi-adsp-lifecycle.inc",
+      "sha256": "c951569e872d557f012e8269b25e1b2c7f01dac98bd83d20ca708e72301385a1",
+      "bytes": 11407
+    },
+    {
+      "path": "drivers/remoteproc/x1e-acpi-adsp.c",
+      "sha256": "80fb0774271c24e54acaa321fcb195faf42a906d1826b4d1a056b7f7fbc15e2a",
+      "bytes": 53359
+    },
+    {
+      "path": "drivers/remoteproc/x1e-acpi-adsp.h",
+      "sha256": "536a5bc99e4c0a43f6009d71214eaf4554c5b291896f80322e6073ea6d96d2da",
+      "bytes": 502
+    },
+    {
+      "path": "drivers/rpmsg/qcom_glink_native.c",
+      "sha256": "9a2a055ae5b732bb7f1d0607ba46489374281c659d669b43ba2e2da1db4e67f2",
+      "bytes": 54710
+    },
+    {
+      "path": "drivers/rpmsg/qcom_glink_native.h",
+      "sha256": "9f599891c3acb4f389d4775b9ca9aedac0d7a1fe8471178f692688c9337a075c",
+      "bytes": 1101
+    },
+    {
+      "path": "drivers/rpmsg/qcom_glink_smem.c",
+      "sha256": "e6b552a843dd252ee67677aa4d10af291907aef6ad7f2bb83ddfefa01a7c5432",
+      "bytes": 12753
+    },
+    {
+      "path": "drivers/rpmsg/qcom_glink_ssr.c",
+      "sha256": "8d9357ede12cd460ae93cd77c0c18ded01cc776279d865a4e47f4892384360e7",
+      "bytes": 4204
+    },
+    {
+      "path": "drivers/rpmsg/qcom_glink_trace.h",
+      "sha256": "e124700298c91a70d3f72569c61780e4fd8a00b8e9fefa497c8b55e6db457049",
+      "bytes": 11703
+    },
+    {
+      "path": "drivers/rtc/Kconfig",
+      "sha256": "8acd1bdd1718aa337a843c45747117540d105b76853b58355677bf91d59bb17a",
+      "bytes": 65083
+    },
+    {
+      "path": "drivers/rtc/Makefile",
+      "sha256": "45a2e8fed37fbc59711e3c8dc6abfdf13c894d31b9f0c2fccb804b74c98ac75c",
+      "bytes": 8899
+    },
+    {
+      "path": "drivers/rtc/rtc-a14-tad.c",
+      "sha256": "10d45227cc0914e6cf0b2024399322fdccbf610eef59f1a406d3e69e11b706ec",
+      "bytes": 12681
+    },
+    {
+      "path": "drivers/rtc/rtc-pm8xxx.c",
+      "sha256": "1f3ce5ca9c2a1dfc502d17a97ce9778efcf667165076978667f4977686cee657",
+      "bytes": 21012
+    },
+    {
+      "path": "drivers/soc/qcom/Kconfig",
+      "sha256": "03b98a524dd5c4a234b3f0c316f5d7837d159ef10cbaaa79677d539e85f2e19d",
+      "bytes": 10978
+    },
+    {
+      "path": "drivers/soc/qcom/Makefile",
+      "sha256": "38de46a2fdaecffbf040b986854dc51e2de74bd58048246e1d67fa9b74ea8628",
+      "bytes": 2774
+    },
+    {
+      "path": "drivers/soc/qcom/a14_s0_timer.c",
+      "sha256": "bbcd6c65885846446d9401722c20f53c0b4ed9b9aba38fe589ccb1f9c89aa9ae",
+      "bytes": 11852
+    },
+    {
+      "path": "drivers/soc/qcom/apr-acpi.c",
+      "sha256": "8eb6a7f027da1f095fea8de74fddb5e83ec00279cb0fa2fcd2c066e9e206e9e7",
+      "bytes": 5078
+    },
+    {
+      "path": "drivers/soc/qcom/apr-core.c",
+      "sha256": "81392040e7f4cb30b80df6b539a8017015317bda9259675b93d436cc9bea0f4d",
+      "bytes": 20501
+    },
+    {
+      "path": "drivers/soc/qcom/apr-internal.h",
+      "sha256": "f2ad34a99e57fa758f49c7660db8098c1556d9a031c3dae8e847e5a96634bd46",
+      "bytes": 1198
+    },
+    {
+      "path": "drivers/soundwire/amd_init.h",
+      "sha256": "d6c961f8911fe910985bffe00f39e9a0e833b1c03388d264cf3cb72e49b385da",
+      "bytes": 473
+    },
+    {
+      "path": "drivers/soundwire/amd_manager.h",
+      "sha256": "af12d349ba235aa0060947255bc958c3825c18ee42e0f4dc9873b0b5843b264d",
+      "bytes": 12307
+    },
+    {
+      "path": "drivers/soundwire/bus.c",
+      "sha256": "33e10329e36db9b61de72fe998020bf361760a2820488e85e65bf28a33810421",
+      "bytes": 54175
+    },
+    {
+      "path": "drivers/soundwire/bus.h",
+      "sha256": "4ee113d9945c7bbee5bbc2b02295f1dfc92e416f29ad6dbb7a75de05fea72038",
+      "bytes": 7143
+    },
+    {
+      "path": "drivers/soundwire/bus_type.c",
+      "sha256": "f1c8d9a1db38cf955c86cdaa5dd0d1497e0e3876d9a8edb94b7c6bc81c5b9244",
+      "bytes": 5989
+    },
+    {
+      "path": "drivers/soundwire/cadence_master.h",
+      "sha256": "f1a3228938de06e5ba4ba4fd497ecdbe9dc741b842df95606c49f9d3c4b82e1d",
+      "bytes": 7015
+    },
+    {
+      "path": "drivers/soundwire/debugfs.c",
+      "sha256": "848c335359b42a1fcb19f073b8a638e4b7ff3a957214120f97c3ecf992e8aec2",
+      "bytes": 10706
+    },
+    {
+      "path": "drivers/soundwire/intel.h",
+      "sha256": "11b41fa22fc1d9b9e5fe4ecc72900adafb9132537bf9068ec771660f6bb51e32",
+      "bytes": 7560
+    },
+    {
+      "path": "drivers/soundwire/intel_auxdevice.h",
+      "sha256": "905521bda83191a3878f792cf0582a028be38b290006652aeaf3739bd140ada7",
+      "bytes": 627
+    },
+    {
+      "path": "drivers/soundwire/irq.c",
+      "sha256": "4b360fcc93b3f07e82bebdf208a1df1a6ff375422b20fcc893a2d6f9520924dc",
+      "bytes": 1452
+    },
+    {
+      "path": "drivers/soundwire/irq.h",
+      "sha256": "5dcd8bde5481a6f90542c8ef48ae91bad5fdaffb177315c70a3928a06e06a8ba",
+      "bytes": 794
+    },
+    {
+      "path": "drivers/soundwire/master.c",
+      "sha256": "aaf5a273db4552dc2a3d1803cadc77fb317b41017b7c38254eb4d487ae636154",
+      "bytes": 4972
+    },
+    {
+      "path": "drivers/soundwire/mipi_disco.c",
+      "sha256": "698aa5006fb0dfb11965c5c4d58141fb2ded66b2a4463a3ca718c000f90f3ec7",
+      "bytes": 14996
+    },
+    {
+      "path": "drivers/soundwire/slave.c",
+      "sha256": "2a1c4f289ea2586a9736c60a47208242988ef4b542775022071145f8d608801b",
+      "bytes": 7399
+    },
+    {
+      "path": "drivers/soundwire/stream.c",
+      "sha256": "4b76cca5cfa5e0bcaad0880169b188bac53f0482d1562f2d7219d5b175b1e82c",
+      "bytes": 62907
+    },
+    {
+      "path": "drivers/soundwire/sysfs_local.h",
+      "sha256": "d557aa47cc555566d3bf9b9d8d8c93fd8ade39d1e02d27a35933d4b3b92c54e0",
+      "bytes": 579
+    },
+    {
+      "path": "drivers/soundwire/sysfs_slave.c",
+      "sha256": "ee303e535a079f45c98bca4b44e2da2bd21ef9e945a5a8b4e990d17e53fb046a",
+      "bytes": 6709
+    },
+    {
+      "path": "drivers/soundwire/sysfs_slave_dpn.c",
+      "sha256": "14e70a9638dabbf5b16fd65db0f0316a5c06bdf13cba35a0c77af7cada3cc88b",
+      "bytes": 7426
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/a14-mic-mute.inc",
+      "sha256": "56c939dd356bf46dac9ec400bdbe3bde4d0d36cd81462330fe8263a71cff9058",
+      "bytes": 2506
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/a14_board.c",
+      "sha256": "258ff699b61f31e889346a2a3501fea3df07f122ecb66ea879608dd2d5b17083",
+      "bytes": 35478
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/a14_card_dapm.c",
+      "sha256": "bd4f71a7789dcdae055866ebb6d4f0bc56b6244b891b0cdeea03b45e798dcf78",
+      "bytes": 1378
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/a14_native.h",
+      "sha256": "77bcc796b706487a64f3dae33ef4e963b0ec9dd4960d2e20cd069eaaa038fef2",
+      "bytes": 2825
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/a14_sdw_nodes.c",
+      "sha256": "e28aacec484ce2887433b5702cc189f89279eb04642682378133fb717c03916c",
+      "bytes": 2954
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/a14_sdw_nodes.h",
+      "sha256": "d3e3cfbc959d37b66227f8baf2cb07a911a6f3ab581f1ae23dc4666ca90c7654",
+      "bytes": 464
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/a14_wcd_power.c",
+      "sha256": "f2b6e031e2acaca096a3c1d0c0c7e88aacaad25b990be427cc0aad46310d6182",
+      "bytes": 711
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/audioreach.h",
+      "sha256": "4cf7d896818a65ef34166908a0a3d6c3fbd3835bf1b877cbc1f2730266e5c3ee",
+      "bytes": 32193
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/include/uapi/sound/snd_ar_tokens.h",
+      "sha256": "1ad438031393d85765752a7fec1f76c57239354694900fa6d4f70c3d66f5be84",
+      "bytes": 12283
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_card.c",
+      "sha256": "01faba03b000e2db40e739f0880bb58b5fd03f2c50895960ad6caf7fccf48f50",
+      "bytes": 15638
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_fe.c",
+      "sha256": "bfc289463e5944dc03eb0a5e95817b76abe83c62b6fe05cbc6fd4c65e1a53d2c",
+      "bytes": 42463
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_lpi.c",
+      "sha256": "ff8b83cccce2663bdfcb24568b24ffc6a6fcb24a81d2ed83dc14c27dbd57ef07",
+      "bytes": 15414
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_lpi_variant.c",
+      "sha256": "0b960b1f0032925152a233350dd3290f0fedbd869ba5584923fb0cdff6b32c0c",
+      "bytes": 8062
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_rx.c",
+      "sha256": "d571d58c4d052b630791d3e7f171ab86d07740194f089ad8af565121b88ab07c",
+      "bytes": 137411
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_swr.c",
+      "sha256": "4fff7cd0f8f6f05208ffca79b211a2f5247a8f55defa9ced8d223e552f61b1be",
+      "bytes": 78835
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_tx.c",
+      "sha256": "b869d8a0700d192be6560ec2d4c12dc425ff9402ff0571af7e12492035e536e8",
+      "bytes": 85232
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_va.c",
+      "sha256": "8226714c35ce2f12112a664fd06fa4cb11170421fc9acd151c291c06c89bf579",
+      "bytes": 56126
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_wcd.c",
+      "sha256": "def315adc61f5f88af8011f0b5c2cbc14cfd78272c2f5068789b7a1f86324600",
+      "bytes": 114775
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_wcd_props.c",
+      "sha256": "c1d80887e65fb12ae8297a5fa7662553754cf35be378af91f93312eadf651724",
+      "bytes": 3165
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_wcd_sdw.c",
+      "sha256": "059f4c966c1310cc8e5be974924b8ef4874d53ea42eea49051899aee5d1d2b09",
+      "bytes": 55069
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_wsa.c",
+      "sha256": "c34fc745a30dfdca9e4986f73c2adb41ae931112338908b1d4c261d163748f2a",
+      "bytes": 100260
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/native_wsa_codec.c",
+      "sha256": "94a15b44b3c1659805214ce536dfd8dba8610f37a44b0ec55f02b810535275b4",
+      "bytes": 99890
+    },
+    {
+      "path": "sound/soc/qcom/a14-native/q6apm.h",
+      "sha256": "05fb254acb6cdb659d1dab7a0879b94e20d8594a249a262a13366e563e4f523e",
+      "bytes": 6095
+    },
+    {
+      "path": "sound/soc/qcom/qdsp6/Makefile",
+      "sha256": "37b413d38a4d8d84a452614d496b0bee0f051582221d5833935ba426b77579ad",
+      "bytes": 1011
+    },
+    {
+      "path": "sound/soc/qcom/qdsp6/a14_oem_graph.inc",
+      "sha256": "c17dcb1c66ebba25b97f646ff4fe17e888c654786fc2b998c7b43a5aa75bbfa0",
+      "bytes": 12468
+    },
+    {
+      "path": "sound/soc/qcom/qdsp6/a14_pregain_transport.inc",
+      "sha256": "557fd85b912fe35ba0a77fbaf4d08ae8e13d6c1580855042c23bbd3b361b1e90",
+      "bytes": 3948
+    },
+    {
+      "path": "sound/soc/qcom/qdsp6/a14_protected_gain.inc",
+      "sha256": "b1eedc561a287e3e5839d4aecc469e513e7e1d0334dd6e0d641c925ef0adcd81",
+      "bytes": 5051
+    },
+    {
+      "path": "sound/soc/qcom/qdsp6/audioreach.c",
+      "sha256": "ce9754ca531cbd9ea21f4ecfaac4f0ef9ccee344a72cac884d796aae329eea3b",
+      "bytes": 87628
+    },
+    {
+      "path": "sound/soc/qcom/qdsp6/audioreach.h",
+      "sha256": "9517e77e037b474a2d8be6f7ef18adf083dee7a7ac8fecdd1b9fe31732198480",
+      "bytes": 32250
+    },
+    {
+      "path": "sound/soc/qcom/qdsp6/q6apm-lpass-dais.c",
+      "sha256": "fc1cea94a5bedef9352fcd2489faf465220101ddfacf21f0f1739884f1fa32f6",
+      "bytes": 15808
+    },
+    {
+      "path": "sound/soc/qcom/qdsp6/q6apm.c",
+      "sha256": "9d61711dc36d5ac73f1cc215b3ad01665b6806496125029278733e8520ec693c",
+      "bytes": 37009
+    },
+    {
+      "path": "sound/soc/qcom/qdsp6/q6apm.h",
+      "sha256": "8803b6629161c9ba65c077bd60bcbf69dc4d31c2444fca745d4afe047104f349",
+      "bytes": 6745
+    },
+    {
+      "path": "sound/soc/qcom/qdsp6/topology.c",
+      "sha256": "06d5a505c7f2cfe313e1b5a3354ef26ff7a053dfc6af86d103b3d073c332a802",
+      "bytes": 52172
+    }
+  ]
+}
