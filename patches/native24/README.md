@@ -11,6 +11,8 @@
 
 The original archive confirms the trace-only single-slot replacement. The build was verified on an A14 by matching the actual running GNU build ID, and the earlier platform-only PM-test confirmed dispatcher ordering. This is not proof of deep sleep, rail transitions or general device support. No new hardware writes or power policy are introduced by the observer patch.
 
-This delta requires the exact retained V2 `main.c` preimage and matching kernel configuration, headers and compiler environment. It is not intended to apply directly to the older historical r8 patch or arbitrary upstream source. Recovery of the complete V2 source tree remains pending; do not assume this record makes the installed release reproducible by itself.
+The exact retained V2 `main.c` preimage has now been recovered: it is byte-for-byte identical to [Linux v7.4-rc1, commit 6628e7d4c6b25c8d18f1345e3a20d21829aae7e4](https://github.com/torvalds/linux/blob/6628e7d4c6b25c8d18f1345e3a20d21829aae7e4/drivers/base/power/main.c). Independently verified SHA-256 matches the archived preimage. On December 23, `git apply --check` and `git apply` succeeded against that exact file. The resulting 65,810-byte source has SHA-256 `ea68abe48fa0f15a82608fd079577c3ddb5c901052b9afc858f303950d7a1623`.
+
+Matching configuration, headers and compiler environment are still necessary to reproduce the kernel objects. The complete integrated V2 source tree remains pending; this record does not by itself establish reproducibility of the entire installed release.
 
 Original patch and upstream per-file license notices are preserved. Binaries, signing material, private device captures and local build paths are not included.
