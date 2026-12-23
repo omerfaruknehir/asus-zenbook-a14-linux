@@ -45,6 +45,8 @@ git apply ../patches/historical-r8-v7.4-rc1.patch
 
 ## Current source status
 
+See the [source reconstruction and reproducibility matrix](docs/SOURCE-STATUS.md) for the exact known provenance, verified deltas and outstanding source gaps.
+
 The [Native24 retained source subset](source-overlays/native24-retained-inputs/README.md) contains 165 byte-verified files from an authenticated build-input archive, including USB4/Thunderbolt, PHY, clock and SoC support. Its [verified upstream delta](patches/native24/native24-retained-v7.4-rc1.patch) contains the 35 changed or added files against v7.4-rc1; it is not a complete latest kernel tree.
 
 The [Guard2 / retained V2 recovery inputs](source-overlays/guard2-recovered-inputs/README.md) contain a further 30 source files from the authenticated later recovery archive, kept separate where versions differ.
