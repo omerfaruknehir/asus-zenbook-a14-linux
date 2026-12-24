@@ -1,0 +1,19 @@
+# Contributing
+
+The native ACPI project targets the ASUS UX3407RA (Qualcomm X1E80100). Check the [hardware support matrix](docs/HARDWARE-SUPPORT.md) and [source status](docs/SOURCE-STATUS.md) before opening an issue. The separate [EC/DKMS project](https://github.com/omerfaruknehir/asus-zenbook-a14-ec) covers standalone EC drivers.
+
+## Reports
+
+Include:
+- Exact laptop model, BIOS/firmware version and Linux distribution.
+- Kernel release, source commit or patch identity, and GNU build ID (if available).
+- Expected behavior, observed behavior, reproducible steps, and whether the issue also occurs with a known-good kernel.
+- Relevant, redacted kernel logs and device information, including whether the symptom occurs on AC or battery and with which peripherals.
+
+Remove personal identifiers, credentials, signing material and machine-specific private data before sharing logs. Do not upload proprietary firmware or other material without redistribution rights.
+
+## Changes
+
+Use a focused patch or pull request against an identified baseline. Explain the mechanism, dependencies, potential regressions and how to revert it. Preserve the original license notices and attribution; see [licensing](LICENSES.md). Distinguish source verification, compilation, module loading, device binding, and actual hardware functionality. State which checks were performed and which remain untested.
+
+The currently published source is incomplete. Do not install the patch collection as a complete kernel or enable recovered services in bulk. See [source verification](docs/VERIFYING-SOURCE.md).

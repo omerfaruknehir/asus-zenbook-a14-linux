@@ -2,6 +2,8 @@
 
 Source reconciliation and patch tracking for the UX3407RA (Qualcomm X1E80100), focused on native ACPI platform support.
 
+**Work in progress:** this is a source-recovery and hardware-qualification project, not an installable release. See [source verification](docs/VERIFYING-SOURCE.md) and [contributing](CONTRIBUTING.md) before testing or proposing changes.
+
 ## Userspace integration
 
 [Recovered services, helpers, udev rules and configuration](userspace/README.md), with live status, dependencies and original-file checksums. Historical configurations and incomplete dependencies are marked separately.
@@ -36,11 +38,13 @@ The complete original archived patch was independently applied to the upstream t
 To inspect the recovered source:
 
 ```sh
+git clone https://github.com/omerfaruknehir/asus-zenbook-a14-linux.git
+(cd asus-zenbook-a14-linux && sha256sum -c SHA256SUMS)
 git clone --depth 1 --branch v7.4-rc1 https://github.com/torvalds/linux.git linux-a14
 cd linux-a14
 git rev-parse HEAD
-git apply --check ../patches/historical-r8-v7.4-rc1.patch
-git apply ../patches/historical-r8-v7.4-rc1.patch
+git apply --check ../asus-zenbook-a14-linux/patches/historical-r8-v7.4-rc1.patch
+git apply ../asus-zenbook-a14-linux/patches/historical-r8-v7.4-rc1.patch
 ```
 
 ## Current source status

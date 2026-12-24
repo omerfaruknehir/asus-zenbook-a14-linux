@@ -1,1 +1,5 @@
 7c555595568f44575218694a9a6830b1c1512e1f2a7cd144992248f0c004f614  patches/historical-r8-v7.4-rc1.patch
+35de4d1d03747ea3a8511e3f263a7df85b0294819f616d8b075e7b7677f72095  patches/native24/native24-retained-v7.4-rc1.patch
+a1a61e356f61cc71a3f51da7e35f0da44870ad8b3d6b103d54e48c8efe38b880  patches/native24/20261222-dpm-dispatch-observer.patch
+eed16e243b82275bafdcf42b5c51bd7f80b607310cae49a2591b290731fb477f  patches/native24/retained-v2-genpd-against-upstream.patch
+fcc62aad6e6367109cb6efa02f8198e6ec286c1aaf547a05bc67db732f93ac35  patches/experimental/experimental-retained-v2-checked-noirq.patch
