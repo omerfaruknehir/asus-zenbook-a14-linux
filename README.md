@@ -59,7 +59,7 @@ The [verified Native1 source overlay branch](https://github.com/omerfaruknehir/a
 
 ## Licensing
 
-[Licensing and provenance](LICENSES.md) documents the original Linux and userspace license notices; no blanket relicensing is asserted.
+Linux kernel material retains its GPL-2.0-compatible per-file licenses. Original independent A14 userspace helpers and project documentation are MIT-licensed. Copyright in original contributions remains with their respective authors; see [licensing and provenance](LICENSES.md), [GPL-2.0 license](LICENSE), and [MIT license](LICENSES/MIT).
 
 ## Related work
 
